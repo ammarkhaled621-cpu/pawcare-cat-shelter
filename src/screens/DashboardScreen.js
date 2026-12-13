@@ -6,6 +6,7 @@ import ShiftCard from '../components/ShiftCard';
 import { Chip, Notice, Section, T, colors } from '../components/ui';
 import { canJoin, formatDate, isUrgent, myShifts, sortShifts } from '../logic/shiftLogic';
 import { DEMO_TODAY } from '../data/mockData';
+import { isEnabled } from '../config/featureFlags';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -76,11 +77,14 @@ export default function DashboardScreen({
           {FILTERS.map((f) => (
             <Chip key={f.key} label={f.label} selected={filter === f.key} onPress={() => setFilter(f.key)} />
           ))}
-          <Chip
-            label="Only shifts I can join"
-            selected={onlyEligible}
-            onPress={() => setOnlyEligible(!onlyEligible)}
-          />
+          {/* Feature flag onlyEligibleFilter (Kano K12). */}
+          {isEnabled('onlyEligibleFilter') ? (
+            <Chip
+              label="Only shifts I can join"
+              selected={onlyEligible}
+              onPress={() => setOnlyEligible(!onlyEligible)}
+            />
+          ) : null}
         </View>
         {available.length === 0 ? <Notice tone="info">No shifts match this filter.</Notice> : null}
         {available.map((s) => (

@@ -17,7 +17,7 @@ repo: "https://github.com/ammarkhaled621-cpu/pawcare-cat-shelter"
 | Repository | **https://github.com/ammarkhaled621-cpu/pawcare-cat-shelter** |
 | Application | Expo SDK 58, React Native, JavaScript. Three screens: Volunteer Dashboard, Shift Details, Coordinator Dashboard. Hard-coded sample data, no backend. |
 | Run | `npm install`, then `npx expo start`. Scan the QR code with Expo Go, or press `w` for the web version. |
-| Evidence | 21 unit tests (`npm test`) and 14 end-to-end UI tests on the web build; web, Android and iOS bundles export. Details: `documentation/testing-checklist.md`. |
+| Evidence | 22 unit tests (`npm test`) and 14 end-to-end UI tests on the web build; web, Android and iOS bundles export. Details: `documentation/testing-checklist.md`. |
 
 </div>
 
@@ -113,7 +113,17 @@ M = Must-be, P = Performance, A = Attractive, I = Indifferent, R = Reverse, Q = 
 | K14 | In-app chat | I | I | R | I | I | Out: Reverse, recreates P2 |
 | K15 | Points / leaderboard | I | I | R | I | R | Out: Reverse |
 
-**Scope derived from Kano.** Every feature that is Must-be for at least one persona is in scope, because leaving any of them out fails that persona: K4 fails the new volunteer, K7 the driver, K9 the coordinator and K10 the retired volunteer. Performance features are in scope; Attractive features are in scope only when cheap without a backend (K8, K11, K12). K13 is deferred, and the Reverse features K14 and K15 are excluded. The requirements in Section 5 cover exactly the in-scope features.
+**From Kano to the MVP.** The minimum viable product (MVP) is the smallest version that solves P1–P6 for all five personas. The Kano classes decide what goes into it:
+
+| Kano class | Features | MVP decision |
+|---|---|---|
+| Must-be for at least one persona | K1–K7, K9, K10 | **MVP core, always on.** Leaving one out fails a persona: K4 the new volunteer, K7 the driver, K9 the coordinator, K10 the retired volunteer |
+| Performance (more is better) | The same core features for other personas, e.g. K2 join/cancel, K3, K6 | Built to a measurable level: one tap (NFR-08), feedback within 1 s (NFR-09) |
+| Attractive, cheap without a backend | K8 maps/call, K11 undo, K12 "only shifts I can join" | Included; K11 and K12 sit behind feature flags (Section 7) |
+| Attractive, needs a backend | K13 push reminders | Deferred to a later release |
+| Reverse | K14 in-app chat, K15 leaderboard | Excluded |
+
+The requirements in Section 5 cover exactly the MVP core and the included Attractive features.
 
 # 4. Function Analysis
 
@@ -263,6 +273,38 @@ PawCare has **three screens** with two-tab navigation (*My shifts*, *Coordinator
 
 The data is hard-coded: 40 volunteers, 30 cats, 19 shifts in the week 14–20 Dec 2026, and two fictional clinics. The app treats 14 Dec 2026 as "today".
 
+**Modular architecture.** Each module has one job, so a screen can change without touching the rules, and the rules can be tested without the UI:
+
+```mermaid arch
+flowchart LR
+    APP["<b>App.js</b><br/>state + handlers"]
+    subgraph SCR["Screens"]
+        direction TB
+        D["DashboardScreen"]
+        S["ShiftDetailsScreen"]
+        C["CoordinatorScreen"]
+    end
+    subgraph CMP["Reusable components"]
+        direction TB
+        SC["ShiftCard · PersonaSwitcher"]
+        UI["ui.js: Button, Badge, Notice,<br/>CapacityBar, Card, Chip"]
+    end
+    LOG["<b>shiftLogic.js</b><br/>canJoin, joinShift, …<br/>(pure functions)"]
+    DATA[("mockData.js")]
+    FF["featureFlags.js"]
+    APP -- "props + callbacks" --> SCR
+    SCR --> CMP
+    SCR --> LOG
+    APP --> LOG
+    LOG --> DATA
+    FF -.-> APP
+    FF -.-> D
+```
+
+Data flows down as props, and events flow up as callbacks: `App.js` passes `shifts`, `volunteer` and the handlers `onJoin`, `onCancel` and `onOpen` to the screens. `ShiftCard` (props `shift`, `volunteer`, `allShifts`, `onJoin`, `onCancel`, `onOpen`) is reused for both *My shifts* and *Available shifts*. The small components in `ui.js` are configured only by props, for example `Button` (`label`, `kind`, `small`, `disabled`, `onPress`) and `Notice` (`tone`, `title`), and are shared by all three screens. The rules in `shiftLogic.js` have no UI, so they are unit-tested directly (NFR-06).
+
+**Feature flags.** `src/config/featureFlags.js` (cf. Hodgson, 2017, "Feature Toggles (aka Feature Flags)", martinfowler.com) switches the two optional Attractive features: `undoCancel` (K11) and `onlyEligibleFilter` (K12). Both are on by default, and test T22 checks this. A web build with both flags off was checked once: the filter chip and the UNDO button disappeared, and joining and cancelling still worked. The MVP core is never flagged.
+
 <div class="shotblock"><div class="shots">
 <figure><img src="../documentation/screenshots/01-volunteer-dashboard.png"><figcaption>Volunteer Dashboard (Aino)</figcaption></figure>
 <figure><img src="../documentation/screenshots/04-medication-blocked.png"><figcaption>Shift Details: medication refused (Lena)</figcaption></figure>
@@ -310,18 +352,21 @@ The data is hard-coded: 40 volunteers, 30 cats, 19 shifts in the week 14–20 De
 | D13 | Coordinator: six tiles, urgent box, cancellation status, coverage by day | Spreadsheet view | Coordinator wants "easy and fast"; K9; FR-14 to FR-16, FR-23 |
 | D14 | Feedback message after every join or cancel | Silent update | Confirms the action within 1 s; NFR-09 |
 | D15 | *Viewing as* persona switcher | Login screen | The prototype has no backend; lets evaluators test all five personas. Login is future work |
+| D16 | Undo and "Only shifts I can join" behind feature flags, on by default | Hard-wired | Optional Attractive features (K11, K12) can be switched off for a smaller MVP or to compare versions in a test; the core is never flagged |
 
 # 8. Evaluation
 
 | Method | Executed? | Result |
 |---|---|---|
-| Unit tests of the shift rules (`npm test`, T01–T21) | Yes | **21/21 passed** |
-| End-to-end UI tests clicking through the web build in headless Chrome (E01–E14) | Yes | **14/14 passed** |
+| Unit tests of the shift rules and feature flags (`npm test`, T01–T22) | Yes, automated | **22/22 passed** |
+| End-to-end UI tests clicking through the web build in headless Chrome (E01–E14) | Yes, automated | **14/14 passed** |
+| Feature flags switched off in a web build | Yes, scripted check | Filter chip and UNDO hidden; join and cancel still work |
+| Developer inspection (screenshots, consistency review) | Yes, by the author | Found E-2 and E-8 (below) |
 | `expo-doctor`; web, Android and iOS exports | Yes | 20/20 checks; all three bundles exported |
 | Contrast calculation (WCAG formula) and touch-target measurement (E14) | Yes | Lowest contrast 5.12:1; 104 controls, none below 44 px |
 | Launch on a physical iPhone (Expo Go) | Yes, by the author | Volunteer and Coordinator Dashboards rendered (Figure 7.2); no other feature tested on the phone |
 | Persona walkthroughs | Yes, **simulated** by the author | See below; no real users took part |
-| Usability test with shelter volunteers | **No** | Not performed |
+| Usability test with shelter volunteers | **No – not conducted** | A protocol is proposed below |
 
 **Requirements verification.** Every requirement was tested against the app. UT = unit test, E2E = end-to-end test on the running web build.
 
@@ -339,7 +384,7 @@ The data is hard-coded: 40 volunteers, 30 cats, 19 shifts in the week 14–20 De
 | FR-10 | T12; E10: urgent 3 → 2 | Pass | NFR-03 | 13 colour pairs, lowest 5.12:1 | Pass |
 | FR-11 | T21; E03, E06, E08 | Pass | NFR-04 | Source search: no network calls | Pass |
 | FR-12 | T15; E08: address, appointment, pick-up | Pass | NFR-05 | Web, Android and iOS exports | Pass |
-| FR-13 | T18; E13: exact maps URL | Pass | NFR-06 | 21 unit tests without UI | Pass |
+| FR-13 | T18; E13: exact maps URL | Pass | NFR-06 | 22 unit tests without UI | Pass |
 | FR-14 | E10: 40 volunteers, 30 cats | Pass | NFR-07 | E2E finds controls by role | Pass |
 | FR-15 | T13; E10: empty shifts 5 → 4 | Pass | NFR-08 | E02: one tap | Pass |
 | FR-16 | T14: "Needs replacement" | Pass | NFR-09 | E02, E04: message < 1 s | Pass |
@@ -356,15 +401,28 @@ Limits of this evidence: FR-13 and FR-21 were verified up to the URL hand-over, 
 | Driver | Take a vet trip and navigate | 4 | Everything is on one card next to the cat warning | Appointment time is not shown on the dashboard card |
 | New | Find a shift she may do | 4–5 | The refusal reason tells her what to do next | The reason text is below the disabled button and can be missed |
 
-<p class="lead"><strong>Improvements with evidence.</strong></p>
+<p class="lead"><strong>Build–Measure–Learn loops</strong> (Ries, 2011, <em>The Lean Startup</em>).</p>
 
-| # | Problem found | How it was found | Change | Evidence after the change |
+| # | Build | Measure (type of evidence) | Learn → change | Evidence after |
 |---|---|---|---|---|
-| E-2 | Large-text toggle was a small switch; small buttons were 40 px | Review of the first screenshots | Whole 48 px row toggles; small controls raised to 44 px | E09, E14 pass |
-| E-8 | A cat's 07:30 medication contradicted a morning shift labelled "No medication is given on this shift" | Consistency review in the QA pass | Medication schedule aligned with the medication shifts; the box says "Not given on this shift" | T21, E03 pass |
-| E-10 | A 20 px switch inside the toggle row was still tappable | **E14 failed on its first run** | Switch made a visual indicator; the row is the target | E14 passes (104 controls ≥ 44 px) |
+| E-2 | Large-text toggle as a small switch; small buttons 40 px | Developer inspection of the first screenshots | Too small for the retired persona → the whole 48 px row toggles; small controls raised to 44 px | E09, E14 pass |
+| E-8 | Sample medication at 07:30, while the morning shift said "No medication is given on this shift" | Developer consistency review (QA pass) | The safety text contradicted the data → schedule aligned with the medication shifts; the box says "Not given on this shift" | T21, E03 pass |
+| E-10 | 20 px switch inside the 48 px toggle row | **Automated: E14 failed on its first run** | A hidden small target remained → the switch became a visual indicator; the row is the target | E14 passes (104 controls ≥ 44 px) |
+
+All three loops measured the product with automated tests or developer inspection. **Real-user testing was not conducted**, so no loop has yet measured how volunteers actually use PawCare.
 
 Undo (FR-17, D9) was part of the first prototype as a design decision; it is **not** an evaluation result. Open problems for the next iteration: login and shared data, swap requests, supervised medication shifts, and a usability test with real volunteers.
+
+<p class="lead"><strong>Proposed user-testing protocol</strong> (future work – <strong>not executed</strong>).</p>
+
+| Item | Plan |
+|---|---|
+| Participants | Five shelter volunteers, one per persona role: coordinator, student, retired, driver, new volunteer |
+| Set-up | Their own phones with Expo Go; moderated think-aloud session of about 20 minutes each |
+| Tasks | The five walkthrough tasks above |
+| Measures | Task completion, errors, time per task, comments, and a short ease rating after each task |
+| Decision rule | A task that two or more participants cannot complete without help is redesigned |
+| Learn | Findings start the next Build–Measure–Learn loop, e.g. switching a flagged feature on or off |
 
 # 9. Reflection
 
@@ -373,7 +431,7 @@ Undo (FR-17, D9) was part of the first prototype as a design decision; it is **n
 | Model (Lecture 2 terms) | Where PawCare matched | Where it did not |
 |---|---|---|
 | **March** (prescriptive): *Production* describes a design from data and models; *Deduction* analyses and predicts its performance; *Induction* evaluates and refines | **Closest fit.** Production: the first prototype, built directly from the case and the personas. Deduction: requirements and tests predicted behaviour, e.g. T20 "exactly five shifts for Lena", E14 "no control under 44 px". Induction: E14 failed, revealing the 20 px switch (E-10), which was fixed | Induction checked only my own predictions (verification), never the volunteers' needs (validation) |
-| **Archer** (prescriptive): *Programming → Data collection → Analysis → Synthesis → Development → Communication* | Programming (P1–P6, three screens, no backend); Development (prototype, 21 + 14 tests); Communication (this report, the repository) | *Data collection* was only the case brief, with no interviews; *Analysis* (functions, EARS) was written after *Development* |
+| **Archer** (prescriptive): *Programming → Data collection → Analysis → Synthesis → Development → Communication* | Programming (P1–P6, three screens, no backend); Development (prototype, 22 + 14 tests); Communication (this report, the repository) | *Data collection* was only the case brief, with no interviews; *Analysis* (functions, EARS) was written after *Development* |
 | **French** (descriptive): *Need → Analysis of problem → Statement of problem → Conceptual design → Selected schemes → Embodiment of schemes → Detailing* | Embodiment ("making choices, dropping solutions out": no chat, no backend) and Detailing (rule order, labels, 44 px) | The conceptual stages were documented afterwards, and the scheme was fixed by the brief; feedback never returned to *Analysis of problem* |
 
 The **Simple design process** (*Exploration → Generation ⇄ Evaluation → Communication*) describes my work most simply: three Generation–Evaluation loops (first screenshots, PDF diagram readability, the QA pass). The personas and P1–P6 defined the **problem space**; SCAMPER and the morphological chart mapped the **solution space**; Kano connected the two.

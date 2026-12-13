@@ -191,3 +191,14 @@ test('T21 medication schedule is consistent: only Mon/Wed/Fri/Sun evening shifts
     assert.match(c.medication.time, /Mon, Wed, Fri and Sun/, `${c.name} medication must match the medication shifts`);
   }
 });
+
+test('T22 feature flags: only the optional Kano features are flagged, all on by default and read-only', async () => {
+  const { FEATURES, isEnabled } = await import('../src/config/featureFlags.js');
+  assert.deepEqual(Object.keys(FEATURES).sort(), ['onlyEligibleFilter', 'undoCancel']);
+  for (const [name, value] of Object.entries(FEATURES)) {
+    assert.equal(value, true, `${name} should be on by default`);
+    assert.equal(isEnabled(name), true);
+  }
+  assert.equal(isEnabled('doesNotExist'), false, 'unknown flags are off');
+  assert.ok(Object.isFrozen(FEATURES), 'flags cannot be changed at run time');
+});

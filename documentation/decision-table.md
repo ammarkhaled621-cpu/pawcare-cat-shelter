@@ -69,3 +69,4 @@ In the sample data only the Mon/Wed/Fri/Sun evening shifts involve medication, a
 | D10 | Stat tiles, an urgent box, a cancellation list with status, and coverage grouped by day | Coordinator | P1, P2, P3 | FR-14 to FR-16, FR-18, FR-23 |
 | D11 | **UNDO** in the confirmation message for 8 s after cancelling | Student (changes plans often) | P2 | FR-17 |
 | D12 | "Only shifts I can join" filter chip | Student, new volunteer | P4 | FR-20 |
+| D13 | Undo (D11) and the "Only shifts I can join" chip (D12) are behind feature flags in `src/config/featureFlags.js`, both on by default | – | – (optional Kano Attractive features K11, K12) | FR-17, FR-20 |

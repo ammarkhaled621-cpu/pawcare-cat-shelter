@@ -97,7 +97,7 @@ npx expo start
 ## Tests
 
 ```bash
-npm test              # 21 unit tests of the shift rules
+npm test              # 22 unit tests of the shift rules and feature flags
 npm run check:syntax  # Babel parse of every JS file
 npx expo-doctor       # dependency / config check
 ```
@@ -117,9 +117,10 @@ pawcare-cat-shelter/
 ├── src/
 │   ├── data/mockData.js      # 40 volunteers, 30 cats, 19 shifts, 2 clinics
 │   ├── logic/shiftLogic.js   # pure rules: canJoin, joinShift, cancelShift, stats
+│   ├── config/featureFlags.js  # flags for optional features (undo, eligibility filter); all on
 │   ├── components/           # ui.js (theme, Button, Badge, …), ShiftCard, PersonaSwitcher
 │   └── screens/              # DashboardScreen, ShiftDetailsScreen, CoordinatorScreen
-├── tests/shiftLogic.test.js  # unit tests (npm test)
+├── tests/shiftLogic.test.js  # unit tests T01–T22 (npm test)
 ├── scripts/
 │   ├── check-syntax.js       # syntax check
 │   ├── e2e-web.mjs           # end-to-end UI test + screenshots

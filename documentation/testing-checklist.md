@@ -11,7 +11,7 @@
 |---|---|---|
 | 1. Static checks | Dependency check (`expo-doctor`), config resolution (`expo config`), Babel syntax parse of every JS file | **Executed** |
 | 2. Build | Production bundles exported for **web**, **Android** and **iOS** (Hermes bytecode) with `expo export`, and the Metro dev server started with `expo start` | **Executed** |
-| 3. Unit tests | 21 automated tests of the shift rules (`npm test`, Node test runner) | **Executed** |
+| 3. Unit tests | 22 automated tests of the shift rules and the feature-flag configuration (`npm test`, Node test runner) | **Executed** |
 | 4. End-to-end UI tests | 14 scripted UI scenarios clicking through the **real app** (web build) in headless Chrome (`scripts/e2e-web.mjs`) | **Executed** |
 | 5. Accessibility checks | WCAG 2.1 contrast ratios calculated for every colour pair used; touch-target heights measured in the running app (E14) | **Executed** |
 | 6. Real phone (Expo Go on Android/iOS) | Manual test on a physical device | **Partly, reported by the author:** the app was launched in Expo Go on an iPhone, and the Volunteer Dashboard and Coordinator Dashboard rendered (screenshots `screenshots/A1.PNG` and `screenshots/A2.PNG`, report Figure 7.2). No other feature was tested by hand on a phone, and no Android device was used. |
@@ -37,7 +37,7 @@
 
 ## 3. Unit tests – shift rules (`npm test`)
 
-Actual output: `tests 21 · pass 21 · fail 0`.
+Actual output: `tests 22 · pass 22 · fail 0`.
 
 | ID | Test | Result |
 |---|---|---|
@@ -62,6 +62,7 @@ Actual output: `tests 21 · pass 21 · fail 0`.
 | T19 | **FR-21** exact telephone URL: `tel:+358400000001` and `tel:+358400000002` (spaces removed, `+` kept) | PASS |
 | T20 | **FR-20** filter rule for the new volunteer: exactly the shifts s3, s4, s6, s11, s16 remain; none involves medication or needs a skill she lacks | PASS |
 | T21 | Medication schedule consistency: only Mon/Wed/Fri/Sun evening shifts involve medication, and every cat's medication time matches those shifts | PASS |
+| T22 | Feature flags (`src/config/featureFlags.js`): only `undoCancel` and `onlyEligibleFilter` exist, both on by default, unknown flags are off, and the object is frozen | PASS |
 
 ## 4. End-to-end UI tests (web build in headless Chrome)
 
@@ -86,6 +87,8 @@ Actual output: `14/14 end-to-end checks passed`. Screenshots were saved to `docu
 | – | **Navigation** | Covered by E01–E11: tab "My shifts" ↔ "Coordinator", card → details, "Back to shifts", persona switcher | PASS |
 
 **What E13 does and does not prove (FR-13, FR-21).** In the web build, React Native's `Linking.openURL` is implemented by react-native-web: web links go to `window.open(url, "_blank")`, and `tel:` links are assigned to `window.location`. E13 replaces `window.open` with a recorder and listens for the `Page.frameRequestedNavigation` event, so it checks the **exact URL the button hands over**. It does **not** prove that a maps app or phone dialler opens. That hand-over is done by the operating system (Android intents / iOS URL schemes), which cannot be observed in headless Chrome, and no phone or emulator was available. On native platforms `Platform.OS` selects the URL: `ios` gives the Apple Maps URL and `android` the Google Maps URL. Both strings are checked by T18, but the native code path itself was not executed on a phone.
+
+**Feature flags switched off (scripted check).** Both flags were set to `false` temporarily, a web build was exported, and a headless-Chrome script checked it: the dashboard and **Join shift** still appear, the "Only shifts I can join" chip is hidden, join and cancel still work, the cancel message appears, and no **UNDO** button is shown. The flags file was then restored (both `true`), and E01–E14 were run on the default build: 14/14 passed.
 
 **Mutation check (do the new tests fail when the feature is broken?).** Two deliberate faults were introduced temporarily: (1) the "Only shifts I can join" filter line was disabled in `DashboardScreen.js`; (2) `telUrl()` was changed to keep spaces. With these faults, **E12 FAILED**, **E13 FAILED** and **T19 FAILED**. The original code was then restored and all suites were re-run. (The mutation check was run in the QA pass and was not repeated in the final audit.)
 

@@ -7,6 +7,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { DEMO_TODAY, cats, initialCancellations, initialShifts, volunteers } from './src/data/mockData';
 import { cancelShift, joinShift } from './src/logic/shiftLogic';
 import { ScaleContext, colors } from './src/components/ui';
+import { isEnabled } from './src/config/featureFlags';
 import DashboardScreen from './src/screens/DashboardScreen';
 import ShiftDetailsScreen from './src/screens/ShiftDetailsScreen';
 import CoordinatorScreen from './src/screens/CoordinatorScreen';
@@ -71,15 +72,16 @@ export default function App() {
     const entry = { id: `x${Date.now()}`, shiftId, volunteerId: volunteer.id, at };
     setCancellations((list) => [entry, ...list]);
     const shift = shifts.find((s) => s.id === shiftId);
-    setMessage({
-      tone: 'info',
-      text: `You left "${shift.title}". The coordinator can see the open place.`,
-      undoShiftId: shiftId,
-      undoEntryId: entry.id,
-    });
+    const text = `You left "${shift.title}". The coordinator can see the open place.`;
+    // Feature flag undoCancel (Kano K11): without it, the message has no UNDO button.
+    setMessage(
+      isEnabled('undoCancel')
+        ? { tone: 'info', text, undoShiftId: shiftId, undoEntryId: entry.id }
+        : { tone: 'info', text }
+    );
   }
 
-  // Improvement from the evaluation: an accidental cancellation can be undone.
+  // Design decision D9 (FR-17): an accidental cancellation can be undone.
   function handleUndo() {
     const { shifts: next, result } = joinShift(shifts, message.undoShiftId, volunteer);
     if (result.ok) {

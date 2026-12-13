@@ -85,8 +85,9 @@ pre.code code { background: none; padding: 0; }
 .diagram p, .diagram span, .diagram div { text-align: center !important; hyphens: none; margin: 0; }
 .diagram svg { max-width: 100% !important; height: auto; max-height: 215mm; }
 .diagram.bb svg { max-height: 52mm; }
-.diagram.tree svg { max-height: 112mm; }
+.diagram.tree svg { max-height: 98mm; }
 .diagram.boundary svg { max-height: 105mm; }
+.diagram.arch svg { max-height: 58mm; }
 .info { border: 1px solid #0f5f63; border-radius: 6pt; padding: 6pt 9pt 2pt; margin-top: 12pt; background: #f4f9f9; }
 .info table { margin: 2pt 0 4pt; }
 .info thead { display: none; }
