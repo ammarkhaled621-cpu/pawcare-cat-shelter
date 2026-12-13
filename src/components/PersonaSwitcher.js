@@ -25,12 +25,10 @@ export default function PersonaSwitcher({ volunteers, current, onSelect, largeTe
         style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, minHeight: 48 }}
       >
         <T style={{ flex: 1 }}>Large text</T>
-        <Switch
-          value={largeText}
-          onValueChange={onToggleLargeText}
-          importantForAccessibility="no"
-          style={{ transform: [{ scale: Math.min(scale, 1.2) }] }}
-        />
+        {/* Visual indicator only: taps go to the 48 px row above, not to the small switch. */}
+        <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <Switch value={largeText} style={{ transform: [{ scale: Math.min(scale, 1.2) }] }} />
+        </View>
       </Pressable>
       <View style={{ marginTop: 10 }}>
         <Button

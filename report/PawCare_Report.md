@@ -112,7 +112,7 @@ The five personas below come from the roles in the case description. Names and d
 | **Frustrations** | Finds empty shifts the evening before; around 200 messages a week; two people turning up for one shift while another is empty. |
 | **Limitations** | Limited time (volunteer role); cannot call 40 people every week. |
 
-**Scenario.** On Monday morning Maria opens PawCare and switches to the *Coordinator* tab. A red box says that three shifts in the next two days have nobody yet: Monday evening (medication), Tuesday's vet trip and Tuesday evening. She sees that Lena cancelled Tuesday morning and that the cancellation still *needs replacement*. Maria has medication training, so she takes the Monday evening shift herself. The dashboard immediately shows one empty shift fewer. She sends one targeted message to the trained drivers about the vet trip instead of a general call in the group.
+**Scenario.** On Monday morning Maria opens PawCare and switches to the *Coordinator* tab. A red box says that three shifts in the next two days have nobody yet: Monday evening (medication), Tuesday's vet trip and Tuesday evening. She sees that Olli Karjalainen cancelled Tuesday morning and that the cancellation still *needs replacement*. Maria has medication training, so she takes the Monday evening shift herself. The dashboard immediately shows one empty shift fewer. She sends one targeted message to the trained drivers about the vet trip instead of a general call in the group.
 
 ## 2.2 Persona 2 – Aino Korhonen, the Student volunteer
 
@@ -136,7 +136,7 @@ The five personas below come from the roles in the case description. Names and d
 | **Frustrations** | Small text and crowded spreadsheets on the phone; fast-moving group chats. |
 | **Limitations** | Reduced near vision; less confident with apps; older hardware. |
 
-**Scenario.** Pekka opens PawCare. Because his profile prefers large text, all text is 30 % larger without him changing any setting. He sees *My shifts (1)*: Monday morning. He taps the card and reads that Pippa is diabetic and must never get extra treats. He has medication training, so the medication box confirms that he may give her insulin and should record it in the log. He returns with the large **Back to shifts** button.
+**Scenario.** Pekka opens PawCare. Because his profile prefers large text, all text is 30 % larger without him changing any setting. He sees *My shifts (1)*: Monday morning. He taps the card and reads that Pippa has kidney disease and must only get her renal diet. Her medication box explains that her fluids are given only on the evening medication shifts, not on his morning shift. Pekka has medication training, so he could take one of those evening shifts. He returns with the large **Back to shifts** button.
 
 ## 2.4 Persona 4 – Jussi Mäkinen, the Volunteer driver
 
@@ -328,7 +328,7 @@ flowchart LR
 | 3.1 Check skills | `missingSkills()` | FR-08 |
 | 3.2 Block untrained medication | `canJoin()` → MEDICATION | FR-07 |
 | 3.3 Cat information | `CatProfile` in `ShiftDetailsScreen.js` | FR-11 |
-| 3.4 Vet trip information | Vet trip card, `Linking` | FR-12, FR-13 |
+| 3.4 Vet trip information | Vet trip card, `mapsUrl()`, `telUrl()`, `Linking.openURL` | FR-12, FR-13 |
 | 4.1–4.4 Coordination | `CoordinatorScreen.js`, `coordinatorStats()`, `cancellationStatus()` | FR-14 to FR-16, FR-18 |
 
 ## 4.3 System boundary diagram
@@ -449,11 +449,11 @@ The requirements are written with the **Easy Approach to Requirements Syntax (EA
 | FR-10 | State-driven | While a shift dated today or within the next two days has no assigned volunteers, the PawCare app shall show an urgent empty-shift warning on the volunteer and coordinator dashboards. | P1; Coordinator |
 | FR-11 | Event-driven | When a user opens a shift, the PawCare app shall display the profile, warnings, care instructions and medication rules of every cat linked to that shift. | P5; Retired, New |
 | FR-12 | Optional feature | Where a shift is a veterinary trip, the PawCare app shall display the clinic name, address, phone number, opening hours, parking, appointment time, purpose, pick-up instructions and items to bring. | P6; Driver |
-| FR-13 | Optional feature | Where a shift is a veterinary trip, the PawCare app shall provide "Open in maps" and "Call clinic" actions. | P6; Driver |
+| FR-13 | Optional feature | Where a shift is a veterinary trip, the PawCare app shall provide an "Open in maps" action that hands the clinic address to the platform's maps service as a maps URL, and a "Call clinic" action that hands the clinic phone number to the phone dialler as a `tel:` URL. | P6; Driver |
 | FR-14 | Ubiquitous | The coordinator dashboard shall display the total number of volunteers, total cats, shifts with open places, empty shifts, volunteers assigned this week and the coverage percentage. | P1; Coordinator |
 | FR-15 | Event-driven | When an assignment changes, the coordinator dashboard shall show the updated figures without restarting the app. | P1, P2; Coordinator |
 | FR-16 | State-driven | While a cancelled shift still has free places, the PawCare app shall show the cancellation as "Needs replacement", and otherwise as "Replaced". | P2; Coordinator |
-| FR-17 | Event-driven | When a volunteer selects "Undo" within 8 seconds of cancelling, the PawCare app shall restore the assignment and remove the cancellation record. | Evaluation; Student |
+| FR-17 | Event-driven | When a volunteer selects "Undo" within 8 seconds of cancelling, the PawCare app shall restore the assignment and remove the cancellation record. | P2; Student |
 | FR-18 | Ubiquitous | The PawCare app shall show a coverage indicator for every shift with the labels EMPTY, NEEDS PEOPLE or FULL. | P1, P3; Coordinator |
 | FR-19 | Optional feature | Where large-text mode is enabled, the PawCare app shall enlarge all text by 30 %, and it shall enable the mode automatically for profiles that prefer large text. | Retired |
 | FR-20 | Event-driven | When a volunteer selects the filter "Only shifts I can join", the PawCare app shall hide all shifts the volunteer is not eligible to join. | P4; New, Student |
@@ -495,9 +495,9 @@ ISO/IEC/IEEE 29148:2018 lists characteristics of good individual requirements an
 | P1 Empty shifts found too late | Coordinator | FR-10, FR-14, FR-15, FR-18 | `isUrgent`, `coordinatorStats`, `CoordinatorScreen` | T12, T13, E01, E10, E11 |
 | P2 Swaps lost in WhatsApp | Student, Coordinator | FR-03, FR-04, FR-16, FR-17 | `joinShift`, `cancelShift`, `cancellationStatus`, Undo | T03, T11, T14, E02, E04, E05 |
 | P3 Double bookings / empty shifts | All | FR-01, FR-05, FR-06, FR-09 | `canJoin` (DUPLICATE, OVERLAP, FULL) | T04, T05, T10, E03 |
-| P4 Untrained sign-ups | New volunteer | FR-07, FR-08, FR-20 | `canJoin` (MEDICATION, SKILL), filter | T06–T09, E06, E07 |
-| P5 Cat info on paper | Retired, New | FR-11 | `CatProfile` | T16, E06 |
-| P6 Drivers lack clinic info | Driver | FR-12, FR-13 | Vet trip card, `Linking.openURL` | T15, E08 |
+| P4 Untrained sign-ups | New volunteer | FR-07, FR-08, FR-20 | `canJoin` (MEDICATION, SKILL), filter | T06–T09, T20, E06, E07, E12 |
+| P5 Cat info on paper | Retired, New | FR-11 | `CatProfile` | T16, T21, E03, E06 |
+| P6 Drivers lack clinic info | Driver | FR-12, FR-13 | Vet trip card, `mapsUrl`, `telUrl`, `Linking.openURL` | T15, T18, T19, E08, E13 |
 | Accessibility | Retired | FR-19, NFR-01 to NFR-03, NFR-07 | `ScaleContext`, `ui.js` | E09, contrast check |
 
 # 6. Ideas and Chosen Concept
@@ -579,7 +579,7 @@ The *Viewing as* card lets an evaluator switch between the five personas. In a p
 - Shift information, coverage, team members, and **Join** / **Cancel**.
 - **Can I do this shift?**: a plain-language verdict, a ✓/✗ list of required skills and a **Training restrictions** box (FR-07, FR-08).
 - **Veterinary trip** card (vet shifts only): clinic, address, phone, opening hours, parking, appointment, purpose, pick-up, items to bring, **Open in maps** and **Call clinic** (FR-12, FR-13).
-- **Cats on this shift**: each cat with red warning boxes, care instructions and a medication box. The medication box tells untrained volunteers "Do not give it yourself" (FR-11).
+- **Cats on this shift**: each cat with red warning boxes, care instructions and a medication box (FR-11). The box depends on the shift and the volunteer (Table 7.3).
 
 ## 7.4 Screen 3 – Coordinator Dashboard
 
@@ -612,7 +612,7 @@ Table 7.1 is the decision table for the central rule of the app: *may this volun
 | A5 Refuse: name overlapping shift | | | | | X | |
 | A6 Enable Join → add volunteer, places −1, confirm | | | | | | X |
 | **Requirement** | FR-05 | FR-09 | FR-07 | FR-08 | FR-06 | FR-03 |
-| **Verified by** | T04, E03 | T05 | T06, E06 | T09 | T10 | T03, E02 |
+| **Verified by** | T04, E03 | T05 | T06, E06 | T09 | T10 | T03, E02 (filter: T20, E12) |
 
 Medication (C3) is checked **before** the general skill check (C4) on purpose. A medication shift also lists *medication* as a required skill, so C4 would refuse it too. C3 gives the new volunteer a more specific and safer explanation.
 
@@ -623,6 +623,14 @@ Medication (C3) is checked **before** the general skill check (C4) on purpose. A
 | 0 assigned | EMPTY | red | + URGENT if within 2 days (FR-10) |
 | 1 … capacity − 1 | NEEDS PEOPLE | amber | – |
 | = capacity | FULL | green | join disabled (FR-09) |
+
+**Table 7.3 – Medication box on a cat profile**
+
+| Shift involves medication? | Volunteer medication-trained? | Message shown | Verified by |
+|---|---|---|---|
+| No | – | "Not given on this shift. Only medication-trained volunteers give it on the medication shifts." (blue) | E03 |
+| Yes | Yes | "You are trained to give this medication. Record it in the medication log." (amber) | E14 |
+| Yes | No | "Only medication-trained volunteers may give this. Do not give it yourself." (red) | E06 |
 
 ## 7.6 UI decisions mapped to personas and requirements
 
@@ -655,10 +663,11 @@ Medication (C3) is checked **before** the general skill check (C4) on purpose. A
 
 | Method | Type | Executed? |
 |---|---|---|
-| Automated unit tests of the shift rules (17 tests, `npm test`) | Actual test | **Yes** – 17/17 passed |
-| Automated end-to-end UI tests on the exported web build in headless Chrome (11 scenarios, `scripts/e2e-web.mjs`) | Actual test | **Yes** – 11/11 passed |
-| Build checks: `expo-doctor`, `expo export` (web, Android), `expo start` | Actual test | **Yes** – all passed |
-| Contrast calculation (WCAG formula) and touch-target inspection | Actual check | **Yes** – all passed |
+| Automated unit tests of the shift rules (21 tests, `npm test`) | Actual test | **Yes** – 21/21 passed |
+| Automated end-to-end UI tests on the exported web build in headless Chrome (14 scenarios, `scripts/e2e-web.mjs`) | Actual test | **Yes** – 14/14 passed |
+| Mutation check: deliberately broken filter and phone URL, to confirm the new tests can fail | Actual test | **Yes** – E12, E13 and T19 failed as expected; code restored and all tests re-run |
+| Build checks: `expo-doctor`, `expo export` (web, Android, iOS), `expo start` | Actual test | **Yes** – all passed |
+| Contrast calculation (WCAG formula); touch-target heights measured in the running app (E14) | Actual check | **Yes** – all passed (E14 failed on its first run, see E-10) |
 | Persona walkthroughs (cognitive-walkthrough style, Wharton et al., 1994) | **Simulated** by the author | Yes, but no real users took part |
 | Test on a physical phone with Expo Go | Actual test | **No** – no device available |
 | Usability test with shelter volunteers | Actual test | **No** – outside the assignment's scope |
@@ -679,29 +688,29 @@ Method: **UT** = automated unit test, **E2E** = automated UI test on the running
 | FR-06 | UT | T10: overlapping Tuesday shifts refused with code OVERLAP | **Pass** (UI message not exercised by E2E) |
 | FR-07 | UT + E2E | T06; E06: refusal text, `aria-disabled=true` | **Pass** |
 | FR-08 | UT | T09: "Training needed: Driving" | **Pass** |
-| FR-09 | UT + E2E | T05; E01 screenshot: "Shift full" disabled | **Pass** |
+| FR-09 | UT | T05 (code FULL); the disabled "Shift full" button is visible in screenshot 01 (visual inspection, not an automated assertion) | **Pass** |
 | FR-10 | UT + E2E | T12; E01, E10: banner and urgent count 3 → 2 | **Pass** |
-| FR-11 | E2E | E06, E08: warnings, care and medication box shown | **Pass** |
+| FR-11 | UT + E2E | T21 (medication schedule consistent with shifts); E03, E06, E08: warnings, care and the correct medication box (Table 7.3) shown | **Pass** |
 | FR-12 | UT + E2E | T15; E08: address, appointment, pick-up, items | **Pass** |
-| FR-13 | E2E + CI | E08: both buttons rendered; `Linking.openURL` with maps / `tel:` URL (CI). The hand-over to the OS was **not** executed. | **Partly verified** |
+| FR-13 | UT + E2E | T18, T19: exact maps URLs (Google Maps for Android/web, Apple Maps for iOS) and `tel:+358400000001`. E13: tapping the buttons in the running app passed exactly these URLs to `window.open` and to a `tel:` navigation. The OS hand-over (maps app / dialler actually opening) was **not** observed: headless Chrome cannot show it and no phone was available. | **Pass** (URL hand-over); OS hand-over not tested |
 | FR-14 | E2E | E10: 40 volunteers, 30 cats, 6 tiles | **Pass** |
 | FR-15 | UT + E2E | T13; E10: empty shifts 5 → 4 after a join | **Pass** |
 | FR-16 | UT | T14: Needs replacement → Replaced | **Pass** |
 | FR-17 | E2E | E05: "Cancellation undone", back on shift | **Pass** |
 | FR-18 | E2E | E11 and screenshot 07b: EMPTY, NEEDS PEOPLE, FULL | **Pass** |
-| FR-19 | E2E | E09: font 33.8 px = 26 px × 1.3, automatic for Pekka | **Pass** |
-| FR-20 | CI | Filter uses the same `canJoin()` as the buttons; not exercised by E2E | **Not tested (inspection only)** |
-| NFR-01 | CI | Buttons 48 px, small buttons/chips 44 px, tabs 64 px, toggle row 48 px | **Pass** |
+| FR-19 | E2E | E09: font 33.8 px = 26 px × 1.3, automatic for Pekka; tapping the row toggles 26 px ↔ 33.8 px | **Pass** |
+| FR-20 | UT + E2E | T20: filter rule leaves exactly s3, s4, s6, s11, s16 for the new volunteer. E12: with the chip on, 19 cards → 5; no medication, vet, adoption, foster, full or "Cannot join" cards; 19 again when switched off | **Pass** |
+| NFR-01 | E2E | E14: heights of 104 rendered controls on all three screens, including the persona list and the UNDO message; none below 44 px (after fixes E-9 and E-10) | **Pass** |
 | NFR-02 | E2E + CI | Labels EMPTY / NEEDS PEOPLE / FULL present (E11) | **Pass** |
 | NFR-03 | CALC | 13 colour pairs, lowest 5.12:1 | **Pass** |
 | NFR-04 | CI | No `fetch`, XHR or WebSocket in the source | **Pass** |
-| NFR-05 | BUILD | Web and Android exports succeeded. iOS was not built (no macOS simulator run) | **Pass** (Android, web) |
-| NFR-06 | UT | 17 tests against pure functions | **Pass** |
+| NFR-05 | BUILD | Web and Android exports succeeded (an iOS bundle also compiled, but the app was not run on iOS) | **Pass** (Android, web) |
+| NFR-06 | UT | 21 tests against pure functions | **Pass** |
 | NFR-07 | E2E + CI | Buttons found by role in E2E; `accessibilityRole` set in shared components | **Pass** |
 | NFR-08 | E2E | E02: one tap on "Join shift" | **Pass** |
 | NFR-09 | E2E | Messages found 300 ms after the tap (E02, E04) on the test machine | **Pass** (desktop only) |
 
-**Summary:** 27 of 29 requirements pass with executed evidence. FR-13 is partly verified, and FR-20 is verified by inspection only. These are the next candidates for automated tests.
+**Summary:** all 29 requirements have executed evidence: automated unit or UI tests, a contrast calculation (NFR-03) or an automated search of the source code (NFR-04). One part was not tested: the final OS hand-over of FR-13 (the maps app or dialler actually opening) could not be observed without a physical device. None of the results replace testing on a real phone or with real users.
 
 ## 8.3 Persona walkthroughs (simulated)
 
@@ -710,7 +719,7 @@ The walkthroughs below were carried out as expert walkthroughs on the running we
 | Persona | Task | Steps (taps) | Observation | Issue found |
 |---|---|---|---|---|
 | Coordinator (Maria) | Find out what needs action today and fill one gap | Change person → Coordinator tab → read box → My shifts → Join (4) | The urgent box answers "what needs action" at once. After the join, the dashboard updated (5 → 4 empty). | Maria cannot assign *another* volunteer or message the drivers from the app. She still has to leave the app to ask Jussi. |
-| Student (Aino) | Join Tuesday morning, then cancel because plans changed | Join (1) → Cancel my place (1) | Fast. The capacity bar and "My shifts" update visibly. | In the first version an accidental cancel could not be reversed, and the only way back was to find the shift and join again. **→ Improvement 1 (Undo)**. There is no direct way to *swap* with a named person. |
+| Student (Aino) | Join Tuesday morning, then cancel because plans changed | Join (1) → Cancel my place (1) | Fast. The capacity bar and "My shifts" update visibly. | Without Undo, one mistaken tap would remove her immediately, and she would have to find the shift and join again. This risk was identified while designing the cancel flow, so Undo is part of the prototype. **→ Improvement 1 (Undo)**. There is no direct way to *swap* with a named person. |
 | Retired (Pekka) | Check today's shift and Pippa's instructions | Open app (large text on) → tap card → scroll (2) | Text is large without any setup. Warnings stand out as red boxes. | Pages get long with large text, and the details screen needs a lot of scrolling before the cats appear. The large-text switch itself was a small control. **→ Improvement 2** |
 | Driver (Jussi) | Take the Tuesday vet trip and navigate to the clinic | Filter Vet → View details → Join → Open in maps (4) | All required information is on one card. The cat warning is next to it. | The appointment time is not shown on the dashboard card, so it has to be opened. |
 | New (Lena) | Find a shift she is allowed to do | Read card → View details → Back → "Only shifts I can join" → Join (4–5) | Refusal text is clear and suggests the next step (ask the coordinator about training). | The reason text sits below the disabled button and could be missed. The filter is not suggested automatically. |
@@ -719,19 +728,22 @@ The walkthroughs below were carried out as expert walkthroughs on the running we
 
 | # | Problem | Severity | Status |
 |---|---|---|---|
-| E-1 | An accidental "Cancel my place" could not be undone (Student) | Medium | **Fixed** – Undo added (FR-17), verified by E05 |
+| E-1 | Risk that an accidental "Cancel my place" cannot be undone (Student) | Medium | **Addressed in design** – Undo (FR-17), verified by E05 |
 | E-2 | The large-text switch was a small control, hard to hit for the retired persona | Medium | **Fixed** – the whole 48 px row is now the toggle; small buttons and chips raised from 40 to 44 px |
 | E-3 | The persona switcher is not real authentication; anyone can view the coordinator screen | High for production, n/a for prototype | Open – needs login and roles |
 | E-4 | Data is not saved; reloading the app resets it, and changes are not shared between phones | High for production | Open – needs a shared backend |
 | E-5 | No direct swap request between two named volunteers (case problem P2 is only partly solved) | Medium | Open – future feature |
 | E-6 | The coordinator cannot assign or contact volunteers from the dashboard | Medium | Open – future feature |
 | E-7 | Long pages in large-text mode | Low | Open – could add a compact "today" view |
+| E-8 | *Found in the QA pass:* a cat's medication was due in the morning (07:30), yet the morning shift said "No medication is given on this shift" | High (safety message contradicted itself) | **Fixed** – the sample medication schedule now matches the medication shifts, and the medication box says "Not given on this shift" on other shifts (Table 7.3); verified by T21 and E03 |
+| E-9 | *Found in the QA pass:* the UNDO button was about 42 px high, below NFR-01 | Low | **Fixed** – 44 px |
+| E-10 | *Found by test E14:* the small switch graphic inside the large-text row could still be tapped and was only 20 px high | Low | **Fixed** – the switch is now a visual indicator only, and the 48 px row is the target; E14 and E09 pass |
 
 ## 8.5 Concrete improvements
 
-**Improvement 1 – Undo for cancellations (implemented).** *Problem:* the student walkthrough showed that one mistaken tap on **Cancel my place** removes the volunteer immediately. Getting back requires finding the shift again, and the place might be taken in the meantime. A confirmation dialog would slow down the frequent, intended cancellations. *Change:* after a cancellation the message shows an **UNDO** button for 8 seconds. Undo re-joins through the normal `joinShift()` rules and removes the cancellation record. *Verification:* end-to-end test E05 passed.
+**Improvement 1 – Undo for cancellations (implemented).** *Problem:* when the cancel flow was designed for the student persona, it was clear that one mistaken tap on **Cancel my place** would remove the volunteer immediately. Getting back requires finding the shift again, and the place might be taken in the meantime. A confirmation dialog would slow down the frequent, intended cancellations. *Change:* after a cancellation the message shows an **UNDO** button for 8 seconds. Undo re-joins through the normal `joinShift()` rules and removes the cancellation record. *Verification:* end-to-end test E05 passed.
 
-**Improvement 2 – Larger touch target for large text (implemented).** The whole "Large text" row (minimum 48 px) now toggles the setting, and it is announced as a *switch* to screen readers. All small buttons and chips were raised to 44 px (NFR-01).
+**Improvement 2 – Larger touch target for large text (implemented).** The whole "Large text" row (minimum 48 px) now toggles the setting, and it is announced as a *switch* to screen readers. The small switch graphic inside it is a visual indicator only (E-10). All small buttons, chips and the UNDO button are at least 44 px (NFR-01, measured by E14).
 
 **Recommended next improvements:** (1) login with roles and a shared database (E-3, E-4); (2) a swap request flow, "offer my place to…", so that P2 is fully solved without WhatsApp (E-5); (3) push reminders the day before a shift and to the coordinator when an urgent gap appears (Kano K13); (4) a usability test with 5–8 real volunteers, including at least one older volunteer on their own phone.
 
@@ -763,7 +775,7 @@ The main lesson is that the process was **not linear**. The model's feedback loo
 
 - **Personas changed the design.** Without the retired persona, large text would have been an optional setting deep in a menu. Because Kano classified it as *Must-be* for Pekka, it became automatic and visible on the dashboard.
 - **Kano prevented feature creep.** An in-app chat seemed like a natural replacement for WhatsApp. Classifying it as *Reverse* for the retired persona, and noting that it would recreate P2, led to rejecting it.
-- **Testing found a design issue, not only bugs.** Writing the E2E test for cancellation made the cost of a mistaken tap obvious, which led to Undo.
+- **Testing found design issues, not only bugs.** Screenshots from the first build showed that the large-text switch was a small target, which led to a full-row toggle and 44 px minimum targets. A consistency review in the QA pass exposed a contradiction between a cat's morning medication and a "no medication" shift, which was then fixed (E-8). A new automated measurement of touch targets failed on its first run and revealed a 20 px tappable switch (E-10).
 - **Requirements needed numbers.** "Show urgent shifts" became testable only once "urgent" was defined as *empty and within two days* (FR-10).
 
 ## 9.4 Limitations
@@ -815,5 +827,5 @@ Zwicky, F. (1969). *Discovery, invention, research through the morphological app
 ```bash
 npm install
 npx expo start        # scan the QR code with Expo Go, or press "w" for web
-npm test              # 17 unit tests
+npm test              # 21 unit tests
 ```

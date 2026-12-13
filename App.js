@@ -165,7 +165,7 @@ export default function App() {
                 <Pressable
                   onPress={handleUndo}
                   accessibilityRole="button"
-                  style={{ paddingHorizontal: 14, paddingVertical: 10, marginLeft: 8, backgroundColor: '#fff', borderRadius: 8 }}
+                  style={{ paddingHorizontal: 14, minHeight: 44, justifyContent: 'center', marginLeft: 8, backgroundColor: '#fff', borderRadius: 8 }}
                 >
                   <Text style={{ color: colors.info, fontWeight: '800', fontSize: 16 * scale }}>UNDO</Text>
                 </Pressable>

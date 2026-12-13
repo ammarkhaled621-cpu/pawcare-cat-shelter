@@ -97,7 +97,7 @@ npx expo start
 ## Tests
 
 ```bash
-npm test              # 17 unit tests of the shift rules
+npm test              # 21 unit tests of the shift rules
 npm run check:syntax  # Babel parse of every JS file
 npx expo-doctor       # dependency / config check
 ```

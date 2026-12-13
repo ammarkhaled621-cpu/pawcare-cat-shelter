@@ -144,3 +144,14 @@ export function cancellationStatus(cancellation, shifts) {
   if (!shift) return 'Unknown';
   return placesLeft(shift) > 0 ? 'Needs replacement' : 'Replaced';
 }
+
+// URLs handed to the operating system by the vet trip buttons (FR-13).
+// iOS opens Apple Maps; Android and web open Google Maps.
+export function mapsUrl(address, os) {
+  const q = encodeURIComponent(address);
+  return os === 'ios' ? `http://maps.apple.com/?q=${q}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
+}
+
+export function telUrl(phone) {
+  return `tel:${phone.replace(/\s/g, '')}`;
+}

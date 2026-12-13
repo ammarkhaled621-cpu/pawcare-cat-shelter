@@ -1,15 +1,10 @@
 // Screen 2 – Shift Details
 import { Linking, Platform, ScrollView, View } from 'react-native';
 import { SKILLS, cats, clinics, volunteers } from '../data/mockData';
-import { canJoin, coverage, formatDate } from '../logic/shiftLogic';
+import { canJoin, coverage, formatDate, mapsUrl, telUrl } from '../logic/shiftLogic';
 import { Badge, Button, CapacityBar, Card, Notice, Section, T, colors, coverageStyle } from '../components/ui';
 
-function mapsUrl(address) {
-  const q = encodeURIComponent(address);
-  return Platform.OS === 'ios' ? `http://maps.apple.com/?q=${q}` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-}
-
-function CatProfile({ cat, volunteerTrained }) {
+function CatProfile({ cat, volunteerTrained, shiftHasMedication }) {
   return (
     <Card>
       <T variant="h3">
@@ -29,14 +24,19 @@ function CatProfile({ cat, volunteerTrained }) {
         </T>
       ))}
       {cat.medication ? (
-        <Notice tone={volunteerTrained ? 'warning' : 'danger'} title={`Medication: ${cat.medication.name}`}>
+        <Notice
+          tone={!shiftHasMedication ? 'info' : volunteerTrained ? 'warning' : 'danger'}
+          title={`Medication: ${cat.medication.name}`}
+        >
           <T>
             {cat.medication.dose} at {cat.medication.time}.
           </T>
           <T style={{ fontWeight: '700', marginTop: 4 }}>
-            {volunteerTrained
-              ? 'You are trained to give this medication. Record it in the medication log.'
-              : 'Only medication-trained volunteers may give this. Do not give it yourself.'}
+            {!shiftHasMedication
+              ? 'Not given on this shift. Only medication-trained volunteers give it on the medication shifts.'
+              : volunteerTrained
+                ? 'You are trained to give this medication. Record it in the medication log.'
+                : 'Only medication-trained volunteers may give this. Do not give it yourself.'}
           </T>
         </Notice>
       ) : null}
@@ -139,13 +139,13 @@ export default function ShiftDetailsScreen({ shift, volunteer, allShifts, onJoin
             ))}
             <View style={{ flexDirection: 'row', marginTop: 12, gap: 8 }}>
               <View style={{ flex: 1 }}>
-                <Button label="Open in maps" onPress={() => Linking.openURL(mapsUrl(clinic.address))} />
+                <Button label="Open in maps" onPress={() => Linking.openURL(mapsUrl(clinic.address, Platform.OS))} />
               </View>
               <View style={{ flex: 1 }}>
                 <Button
                   label="Call clinic"
                   kind="secondary"
-                  onPress={() => Linking.openURL(`tel:${clinic.phone.replace(/\s/g, '')}`)}
+                  onPress={() => Linking.openURL(telUrl(clinic.phone))}
                 />
               </View>
             </View>
@@ -155,7 +155,7 @@ export default function ShiftDetailsScreen({ shift, volunteer, allShifts, onJoin
 
       <Section title={`Cats on this shift (${shiftCats.length})`}>
         {shiftCats.map((cat) => (
-          <CatProfile key={cat.id} cat={cat} volunteerTrained={trained} />
+          <CatProfile key={cat.id} cat={cat} volunteerTrained={trained} shiftHasMedication={shift.involvesMedication} />
         ))}
       </Section>
     </ScrollView>

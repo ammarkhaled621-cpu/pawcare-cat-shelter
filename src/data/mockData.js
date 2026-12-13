@@ -141,9 +141,14 @@ const detailedCats = [
     sex: 'Female',
     look: 'Grey tabby',
     room: 'Room A',
-    warnings: ['Diabetic – never give extra treats', 'Scratches if lifted from behind'],
-    care: ['Special diet: Renal & Diabetic wet food only', 'Weigh on Mondays and record in the log'],
-    medication: { name: 'Insulin', dose: '1 unit', time: '07:30 and 17:30', trainedOnly: true },
+    warnings: ['Kidney disease – renal diet only, never give other food or treats', 'Scratches if lifted from behind'],
+    care: ['Special diet: renal wet food only', 'Weigh on Mondays and record in the log'],
+    medication: {
+      name: 'Subcutaneous fluids',
+      dose: '100 ml',
+      time: '17:30 on Mon, Wed, Fri and Sun (evening medication shifts)',
+      trainedOnly: true,
+    },
   },
   {
     id: 'cat2',
@@ -154,7 +159,12 @@ const detailedCats = [
     room: 'Room A',
     warnings: ['Ear infection – wear gloves when cleaning ears'],
     care: ['Ear drops every second evening (Mon, Wed, Fri, Sun)', 'Friendly, likes to be brushed'],
-    medication: { name: 'Ear drops', dose: '3 drops per ear', time: '17:30', trainedOnly: true },
+    medication: {
+      name: 'Ear drops',
+      dose: '3 drops per ear',
+      time: '17:30 on Mon, Wed, Fri and Sun (evening medication shifts)',
+      trainedOnly: true,
+    },
   },
   {
     id: 'cat3',

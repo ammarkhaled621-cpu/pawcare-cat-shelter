@@ -49,7 +49,10 @@ renderer.code = function ({ text, lang }) {
   if (lang === 'mermaid') return `<div class="diagram"><pre class="mermaid">${esc}</pre></div>`;
   return `<pre class="code"><code>${esc}</code></pre>`;
 };
-const bodyHtml = marked.parse(md, { renderer, gfm: true });
+// Keep short ID cells (FR-07, NFR-01, E-10, T18 …) on one line.
+const bodyHtml = marked
+  .parse(md, { renderer, gfm: true })
+  .replace(/<td>((?:N?FR|E|T|P|D|K|I|R)-?\d{1,2}[a-z]?)<\/td>/g, '<td style="white-space:nowrap">$1</td>');
 
 // ---------------------------------------------------------------- html
 const css = `

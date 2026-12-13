@@ -26,7 +26,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function click(label, n = 0) {
   const ok = await page.evaluate(
     (label, n) => {
-      const els = [...document.querySelectorAll('[role=button],[role=tab],button')].filter(
+      const els = [...document.querySelectorAll('[role=button],[role=tab],[role=switch],button')].filter(
         (e) => e.innerText.trim() === label || e.getAttribute('aria-label') === label
       );
       if (!els[n]) return false;
@@ -133,8 +133,11 @@ await check('E03', 'Duplicate prevention: joined shift shows "Cancel my place", 
   );
   expect(joinCount === 0, 'Join button still offered on details of an assigned shift');
   expect(t.includes('Cancel my place'), 'cancel button missing');
+  // Medication consistency on a non-medication shift (Pippa is on the morning shift).
+  expect(t.includes('No medication is given on this shift'), 'training box text missing');
+  expect(t.includes('Not given on this shift'), 'cat medication box contradicts the shift');
   await shot('03-shift-details-assigned');
-  return 'Details show "You are on this shift" and only "Cancel my place"';
+  return 'Details show "You are on this shift" and only "Cancel my place"; medication box says "Not given on this shift"';
 });
 
 await check('E04', 'Cancel shift: place is freed and coordinator sees the cancellation', async () => {
@@ -215,7 +218,18 @@ await check('E09', 'Retired volunteer: large text switches on automatically (x1.
   });
   expect(size && Math.abs(size - 33.8) < 0.5, `title font size ${size}px, expected 33.8px`);
   await shot('06-large-text-retired');
-  return `Title font size ${size}px (26px x 1.3)`;
+  // Tapping the "Large text" row (not the small switch) turns the mode off and on again.
+  const titleSize = () =>
+    page.evaluate(() => {
+      const el = [...document.querySelectorAll('[role=heading],h1,h2,div')].find((e) => e.innerText === 'Hello, Pekka!');
+      return el ? parseFloat(getComputedStyle(el).fontSize) : null;
+    });
+  await click('Large text');
+  const off = await titleSize();
+  await click('Large text');
+  const on = await titleSize();
+  expect(off === 26 && Math.abs(on - 33.8) < 0.5, `row toggle: off ${off}px, on ${on}px`);
+  return `Title font size ${size}px (26px x 1.3); tapping the row: ${off}px -> ${on}px`;
 });
 
 await check('E10', 'Coordinator dashboard shows totals and updates when a shift is filled', async () => {
@@ -244,6 +258,117 @@ await check('E11', 'Coordinator filter "Only shifts needing people" hides full s
   expect(!t.includes('FULL\n'), 'full shifts still shown');
   await click('All shifts');
   return 'Only EMPTY / NEEDS PEOPLE shifts listed';
+});
+
+// Texts of all shift cards currently on screen (one entry per "View details" button).
+async function cardTexts() {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('[role=button]')]
+      .filter((b) => b.innerText.trim() === 'View details')
+      .map((b) => {
+        let el = b;
+        while (el.parentElement && el.parentElement.innerText.split('View details').length - 1 === 1) el = el.parentElement;
+        return el.innerText;
+      })
+  );
+}
+
+await check('E12', 'FR-20 "Only shifts I can join" filter (new volunteer) hides medication and unqualified shifts', async () => {
+  await choosePersona('Lena Fischer');
+  await click('All');
+  const before = await cardTexts();
+  expect(before.length === 19, `expected 19 cards without filter, got ${before.length}`);
+  await click('Only shifts I can join');
+  const after = await cardTexts();
+  const summary = after.map((t) => t.split('\n').filter((l) => /Morning|Evening|Vet|Adoption|Kitten|Dec/.test(l)).slice(-2).join(' / '));
+  expect(after.length === 5, `expected 5 eligible cards, got ${after.length}: ${summary.join(' | ')}`);
+  for (const t of after) {
+    expect(!/Medication|\+ medication/.test(t), 'medication shift shown: ' + t.slice(0, 60));
+    expect(!/Vet trip|adoption visits|foster/i.test(t), 'unqualified shift shown: ' + t.slice(0, 60));
+    expect(!/Cannot join|Shift full/.test(t), 'non-joinable shift shown: ' + t.slice(0, 60));
+    expect(t.includes('Join shift'), 'card without Join button: ' + t.slice(0, 60));
+  }
+  const expected = [
+    ['Morning feeding & cleaning', 'Tuesday 15 Dec'],
+    ['Evening feeding', 'Tuesday 15 Dec'],
+    ['Morning feeding & cleaning', 'Wednesday 16 Dec'],
+    ['Morning feeding & cleaning', 'Friday 18 Dec'],
+    ['Morning feeding & cleaning', 'Sunday 20 Dec'],
+  ];
+  for (const [title, date] of expected) {
+    expect(after.some((t) => t.includes(`${title}\n${date}`)), `missing eligible shift ${title} ${date}`);
+  }
+  await shot('08-filter-only-shifts-i-can-join');
+  await click('Only shifts I can join'); // switch the filter off again
+  const reset = await cardTexts();
+  expect(reset.length === 19, `filter off should show 19 cards again, got ${reset.length}`);
+  return `19 cards -> 5 eligible (Tue morning, Tue evening, Wed/Fri/Sun morning); no medication, vet, adoption, foster, full or "Cannot join" cards; 19 again when switched off`;
+});
+
+await check('E13', 'FR-13 "Open in maps" and "Call clinic" pass the exact URLs to the OS hand-over', async () => {
+  // react-native-web implements Linking.openURL with window.open(url) for web links
+  // and window.location = url for tel: links. Both are captured here instead of
+  // leaving the page; the real OS hand-over (maps app / dialler) cannot happen in headless Chrome.
+  await choosePersona('Jussi Mäkinen');
+  await openShift('Vet trip – dental check-up');
+  await page.evaluate(() => {
+    window.__opened = [];
+    window.open = (url, target, features) => {
+      window.__opened.push({ url, target, features });
+      return null;
+    };
+  });
+  const cdp = await page.createCDPSession();
+  await cdp.send('Page.enable');
+  const navigations = [];
+  cdp.on('Page.frameRequestedNavigation', (e) => navigations.push(e.url));
+  await click('Open in maps');
+  const opened = await page.evaluate(() => window.__opened);
+  const mapsExpected = 'https://www.google.com/maps/search/?api=1&query=Esimerkkikatu%2012%2C%2070100%20Kuopio';
+  expect(opened.length === 1 && opened[0].url === mapsExpected, 'maps URL was ' + JSON.stringify(opened));
+  await click('Call clinic');
+  await wait(500);
+  const tel = navigations.find((u) => u.startsWith('tel:'));
+  expect(tel === 'tel:+358400000001', 'tel navigation was ' + JSON.stringify(navigations));
+  const stillHere = (await text()).includes('Vet trip – dental check-up');
+  expect(stillHere, 'app page was left after tapping Call clinic');
+  await click('‹ Back to shifts');
+  return `maps: window.open("${mapsExpected}", "_blank"); call: navigation requested to "${tel}"`;
+});
+
+await check('E14', 'NFR-01 touch targets >= 44 px measured on every screen; trained volunteer sees the "trained" medication message', async () => {
+  // Height of every button, tab and switch currently rendered (CSS px).
+  const small = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[role=button],[role=tab],[role=switch]')]
+        // Elements that cannot receive taps (pointer-events: none) are not touch targets.
+        .filter((e) => getComputedStyle(e).pointerEvents !== 'none')
+        .map((e) => ({ label: (e.getAttribute('aria-label') || e.innerText).trim().slice(0, 30), h: e.getBoundingClientRect().height }))
+        .filter((x) => x.h > 0 && x.h < 44)
+    );
+  const counted = () => page.evaluate(() => document.querySelectorAll('[role=button],[role=tab],[role=switch]').length);
+  let total = 0;
+  const problems = [];
+  await choosePersona('Maria Virtanen');
+  await click('Change person'); // open the persona list too
+  problems.push(...(await small()));
+  total += await counted();
+  await click('Close');
+  await openShift('Evening feeding + medication'); // Maria joined this medication shift in E10
+  const t = await text();
+  expect(t.includes('You are trained to give this medication'), 'trained medication message missing');
+  problems.push(...(await small()));
+  total += await counted();
+  await click('Cancel my place');
+  await page.waitForFunction(() => [...document.querySelectorAll('[role=button]')].some((e) => e.innerText.trim() === 'UNDO'));
+  problems.push(...(await small()));
+  total += await counted();
+  await click('UNDO');
+  await click('Coordinator');
+  problems.push(...(await small()));
+  total += await counted();
+  expect(problems.length === 0, 'targets below 44 px: ' + JSON.stringify(problems));
+  return `${total} controls measured on dashboard (with persona list), details (with UNDO message) and coordinator; none below 44 px; "You are trained to give this medication" shown`;
 });
 
 await browser.close();

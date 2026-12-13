@@ -22,7 +22,7 @@ The "Join shift" rules are in [`src/logic/shiftLogic.js`](../src/logic/shiftLogi
 | **A6** Enable **Join shift**. On tap: add the volunteer, reduce places by 1, show confirmation | | | | | | X |
 | Result code returned by `canJoin` | DUPLICATE | FULL | MEDICATION | SKILL | OVERLAP | OK |
 | Requirement | FR-05 | FR-09 | FR-07 | FR-08 | FR-06 | FR-03 |
-| Verified by | T04, E03 | T05 | T06, E06 | T09 | T10 | T03, E02 |
+| Verified by | T04, E03 | T05 | T06, E06 | T09 | T10 | T03, E02 (filter on the same rule: T20, E12) |
 
 ## Table 2 – Coverage indicator (both dashboards)
 
@@ -33,6 +33,16 @@ The "Join shift" rules are in [`src/logic/shiftLogic.js`](../src/logic/shiftLogi
 | assigned = capacity | FULL | green `#166534` | join button disabled (FR-09) |
 
 The status is always shown as text as well as colour (NFR-02).
+
+## Table 2b – Medication box on a cat profile (Shift Details)
+
+| Shift involves medication? | Volunteer medication-trained? | Message shown | Verified by |
+|---|---|---|---|
+| No | – | "Not given on this shift. Only medication-trained volunteers give it on the medication shifts." (blue) | E03 |
+| Yes | Yes | "You are trained to give this medication. Record it in the medication log." (amber) | E14 |
+| Yes | No | "Only medication-trained volunteers may give this. Do not give it yourself." (red) | E06 |
+
+In the sample data only the Mon/Wed/Fri/Sun evening shifts involve medication, and both cats with medication are scheduled on those shifts (checked by T21).
 
 ## Table 3 – Cancellation status (coordinator dashboard)
 
