@@ -18,7 +18,6 @@ repo: "https://github.com/ammarkhaled621-cpu/pawcare-cat-shelter"
 | Application | Expo SDK 58, React Native, JavaScript. Three screens: Volunteer Dashboard, Shift Details, Coordinator Dashboard. Hard-coded sample data, no backend. |
 | Run | `npm install`, then `npx expo start`. Scan the QR code with Expo Go, or press `w` for the web version. |
 | Evidence | 21 unit tests (`npm test`) and 14 end-to-end UI tests on the web build; web, Android and iOS bundles export. Details: `documentation/testing-checklist.md`. |
-| Not done | No usability test with real shelter volunteers. The author launched the app in Expo Go on an iPhone, and the Volunteer and Coordinator Dashboards rendered (Figure 7.2). No other feature was tested by hand on a phone. |
 
 </div>
 
@@ -386,5 +385,3 @@ The **Simple design process** (*Exploration → Generation ⇄ Evaluation → Co
 - **A requirement is only useful if it can fail.** "Urgent" became testable as "within two days". The mutation check, which deliberately broke the filter and the phone URL, showed that E12, E13 and T19 do fail. Splitting compound requirements in the final audit made each one testable on its own.
 - **Checks find design problems, not only bugs.** The medication contradiction (E-8) lived in the sample data, and it would have confused exactly the new volunteer the app is meant to protect.
 - **Use the model forward next time.** My process was prototype-first, and I documented the theory afterwards. Lecture 2 recommends a weekly chapter applying one model; I did not keep one. Next time I would plan each iteration with a model and keep that log.
-
-**Limitations.** No real-user testing and no Kano questionnaire were done. On a physical iPhone, only the launch and two dashboards were seen. The prototype has no login, persistence or shared data. The scores and Kano classes are one person's judgement.
