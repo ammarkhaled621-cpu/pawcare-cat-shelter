@@ -41,12 +41,14 @@ renderer.heading = function ({ tokens, depth }) {
   const text = this.parser.parseInline(tokens);
   const plain = text.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
   const id = slug(plain);
-  if (depth <= 2) headings.push({ depth, text: plain, id });
+  if (depth === 1) headings.push({ depth, text: plain, id });
   return `<h${depth} id="${id}">${text}</h${depth}>\n`;
 };
 renderer.code = function ({ text, lang }) {
   const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  if (lang === 'mermaid') return `<div class="diagram"><pre class="mermaid">${esc}</pre></div>`;
+  // Info string "mermaid <size>" adds a size class (bb, tree, boundary) for the diagram.
+  const [kind, size = ''] = (lang || '').trim().split(/\s+/);
+  if (kind === 'mermaid') return `<div class="diagram ${size}"><pre class="mermaid">${esc}</pre></div>`;
   return `<pre class="code"><code>${esc}</code></pre>`;
 };
 // Keep short ID cells (FR-07, NFR-01, E-10, T18 …) on one line.
@@ -56,31 +58,47 @@ const bodyHtml = marked
 
 // ---------------------------------------------------------------- html
 const css = `
-@page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+@page { size: A4; margin: 15mm 16mm 17mm 16mm; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: Charter, "Iowan Old Style", Georgia, serif; font-size: 10.5pt; line-height: 1.5; color: #1c1917; margin: 0; }
+body { font-family: Charter, "Iowan Old Style", Georgia, serif; font-size: 9.6pt; line-height: 1.38; color: #1c1917; margin: 0; }
 h1, h2, h3, h4, th, .toc, .cover, figcaption, caption { font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; }
-h1 { font-size: 20pt; color: #0f5f63; margin: 0 0 10pt; padding-bottom: 6pt; border-bottom: 2px solid #0f5f63; break-before: page; }
+h1 { font-size: 14pt; color: #0f5f63; margin: 14pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5px solid #0f5f63; break-after: avoid; }
+[id="1-ideation"] { break-before: page; margin-top: 0; }
 h2 { font-size: 13.5pt; color: #134e4a; margin: 18pt 0 6pt; break-after: avoid; }
 h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
-p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+p { margin: 0 0 5pt; text-align: justify; hyphens: auto; }
 ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
 li { margin-bottom: 2pt; }
 blockquote { margin: 8pt 0; padding: 8pt 12pt; background: #ecf5f5; border-left: 4px solid #0f5f63; font-style: italic; }
 blockquote p { margin: 0; }
-table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 8.6pt; line-height: 1.35; font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+table { width: 100%; border-collapse: collapse; margin: 3pt 0 8pt; font-size: 7.9pt; line-height: 1.3; font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 thead { display: table-header-group; }
 tr { break-inside: avoid; }
-th { background: #0f5f63; color: #fff; text-align: left; padding: 4pt 5pt; font-weight: 600; }
-td { padding: 3.5pt 5pt; border-bottom: 1px solid #e7e5e4; vertical-align: top; }
+th { background: #0f5f63; color: #fff; text-align: left; padding: 2.5pt 4pt; font-weight: 600; }
+td { padding: 2pt 4pt; border-bottom: 1px solid #e7e5e4; vertical-align: top; }
 tbody tr:nth-child(even) td { background: #f7f6f3; }
-code { font-family: Menlo, monospace; font-size: 8.6pt; background: #f2f1ee; padding: 0 2pt; border-radius: 2pt; }
+code { font-family: Menlo, monospace; font-size: 8pt; background: #f2f1ee; padding: 0 2pt; border-radius: 2pt; }
 pre.code { background: #f7f6f3; border: 1px solid #e7e5e4; padding: 8pt; font-size: 7.8pt; line-height: 1.35; white-space: pre-wrap; break-inside: avoid; }
 pre.code code { background: none; padding: 0; }
-.diagram { break-inside: avoid; text-align: center; margin: 8pt 0; border: 1px solid #e7e5e4; border-radius: 6pt; padding: 8pt; }
+.diagram { break-inside: avoid; text-align: center; margin: 4pt 0 6pt; border: 1px solid #e7e5e4; border-radius: 6pt; padding: 5pt; }
 .diagram p, .diagram span, .diagram div { text-align: center !important; hyphens: none; margin: 0; }
 .diagram svg { max-width: 100% !important; height: auto; max-height: 215mm; }
+.diagram.bb svg { max-height: 52mm; }
+.diagram.tree svg { max-height: 112mm; }
+.diagram.boundary svg { max-height: 105mm; }
+.info { border: 1px solid #0f5f63; border-radius: 6pt; padding: 6pt 9pt 2pt; margin-top: 12pt; background: #f4f9f9; }
+.info table { margin: 2pt 0 4pt; }
+.info thead { display: none; }
+.info tbody tr td { background: none !important; }
+.info td:first-child { font-weight: 600; white-space: nowrap; width: 22mm; }
+.shotblock { break-inside: avoid; }
+.figcap { text-align: center; font-size: 9pt; font-style: italic; color: #57534e; margin: 3pt 0 6pt; }
+.shots { display: flex; gap: 3mm; justify-content: space-between; break-inside: avoid; margin: 4pt 0 0; }
+.shots figure { margin: 0; flex: 1; text-align: center; }
+.shots img { width: 100%; max-height: 78mm; object-fit: contain; object-position: top; border: 1px solid #d6d3d1; border-radius: 4pt; }
+.shots figcaption { font-size: 7.5pt; color: #57534e; margin-top: 2pt; }
+ul li p { margin: 0; }
 p > img { margin: 4pt 6pt; border: 1px solid #d6d3d1; border-radius: 6pt; width: 47%; max-width: 76mm; }
 p:has(> img) { text-align: center; break-inside: avoid; }
 em { color: inherit; }
@@ -89,7 +107,8 @@ strong { color: #111; }
 .toc h1 { break-before: auto; }
 .toc ol { list-style: none; padding: 0; margin: 0; }
 .toc li { display: flex; align-items: baseline; margin: 0 0 3pt; }
-.toc li.d1 { font-weight: 600; margin-top: 7pt; font-size: 11pt; }
+.toc li.d1 { font-weight: 600; margin-top: 3pt; font-size: 10.5pt; padding-left: 12pt; }
+.toc li.stage { font-size: 8.5pt; letter-spacing: 0.6pt; text-transform: uppercase; color: #0f5f63; margin-top: 9pt; font-weight: 700; }
 .toc li.d2 { padding-left: 16pt; font-size: 9.5pt; color: #44403c; }
 .toc .dots { flex: 1; border-bottom: 1px dotted #a8a29e; margin: 0 4pt; transform: translateY(-3pt); }
 .toc a { color: inherit; text-decoration: none; }
@@ -115,16 +134,21 @@ const coverHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css
 <tr><td>Student</td><td>${meta.student}</td></tr>
 <tr><td>Institution</td><td>${meta.institution}</td></tr>
 <tr><td>Date</td><td>${meta.date}</td></tr>
+<tr><td>Repository</td><td style="color:#fbbf24;font-weight:600">${meta.repo}</td></tr>
 </table></div></body></html>`;
 
+// Template stages: the section number that opens each stage.
+const STAGES = { 1: 'Exploration', 6: 'Generation', 8: 'Evaluation', 9: 'Communication' };
 function tocHtml(pages) {
   const items = headings
     .map((h) => {
       const p = pages ? pages[h.id] ?? '' : '00';
-      return `<li class="d${h.depth}"><a href="#${h.id}">${h.text}</a><span class="dots"></span><span>${p}</span></li>`;
+      const stage = STAGES[parseInt(h.text, 10)];
+      const label = stage ? `<li class="stage">${stage}</li>` : '';
+      return `${label}<li class="d${h.depth}"><a href="#${h.id}">${h.text}</a><span class="dots"></span><span>${p}</span></li>`;
     })
     .join('');
-  return `<section class="toc"><h1 style="break-before:auto">Table of Contents</h1><ol>${items}</ol></section>`;
+  return `<section class="toc"><h1 style="margin-top:0">Contents</h1><ol>${items}</ol></section>`;
 }
 
 const bodyDoc = (toc) => `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${meta.title}</title><style>${css}</style>
@@ -147,7 +171,8 @@ async function render(html, file, withFooter) {
     window.mermaid.initialize({
       startOnLoad: false,
       theme: 'base',
-      flowchart: { htmlLabels: true, curve: 'basis', useMaxWidth: true, nodeSpacing: 28, rankSpacing: 45 },
+      flowchart: { htmlLabels: true, curve: 'basis', useMaxWidth: true, nodeSpacing: 28, rankSpacing: 45, wrappingWidth: 400 },
+      markdownAutoWrap: false,
       themeVariables: {
         fontFamily: 'Avenir Next, Helvetica Neue, Arial, sans-serif',
         fontSize: '15px',
@@ -201,9 +226,9 @@ const coverPdf = path.join(reportDir, '.cover.pdf');
 // Pass 1: placeholder page numbers, find where each heading lands.
 await render(bodyDoc(tocHtml(null)), tmpBody, true);
 const texts = await pageTexts(tmpBody);
-const tocPages = texts.findIndex((t) => t.includes(norm('This report documents the design')));
+// Page 1 of the body holds the contents list and project information; sections start after it.
 const pages = {};
-let from = tocPages;
+let from = 1;
 for (const h of headings) {
   const needle = norm(h.text);
   for (let i = from; i < texts.length; i++) {

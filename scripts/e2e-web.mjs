@@ -152,7 +152,7 @@ await check('E04', 'Cancel shift: place is freed and coordinator sees the cancel
   return 'Capacity back to 1/3; coordinator lists "Aino Korhonen cancelled" (3 cancellations)';
 });
 
-await check('E05', 'Undo cancellation (improvement from evaluation)', async () => {
+await check('E05', 'Undo cancellation (FR-17, design decision from the first prototype)', async () => {
   await click('My shifts');
   await click('Join shift', 0);
   await click('Cancel my place', 0);
@@ -305,7 +305,7 @@ await check('E12', 'FR-20 "Only shifts I can join" filter (new volunteer) hides 
   return `19 cards -> 5 eligible (Tue morning, Tue evening, Wed/Fri/Sun morning); no medication, vet, adoption, foster, full or "Cannot join" cards; 19 again when switched off`;
 });
 
-await check('E13', 'FR-13 "Open in maps" and "Call clinic" pass the exact URLs to the OS hand-over', async () => {
+await check('E13', 'FR-13 "Open in maps" and FR-21 "Call clinic" pass the exact URLs to the OS hand-over', async () => {
   // react-native-web implements Linking.openURL with window.open(url) for web links
   // and window.location = url for tel: links. Both are captured here instead of
   // leaving the page; the real OS hand-over (maps app / dialler) cannot happen in headless Chrome.

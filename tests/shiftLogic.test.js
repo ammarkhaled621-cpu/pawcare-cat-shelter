@@ -165,7 +165,7 @@ test('T18 FR-13 maps URL for the vet trip clinic is exact for each platform', ()
   );
 });
 
-test('T19 FR-13 telephone URL removes spaces and keeps the + prefix', () => {
+test('T19 FR-21 telephone URL removes spaces and keeps the + prefix', () => {
   assert.equal(telUrl(clinics.c1.phone), 'tel:+358400000001');
   assert.equal(telUrl(clinics.c2.phone), 'tel:+358400000002');
 });

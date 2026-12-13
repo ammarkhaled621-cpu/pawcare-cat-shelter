@@ -4,7 +4,7 @@ PawCare is a mobile app prototype for planning volunteer shifts in a small cat s
 
 The app is built with **Expo + React Native (JavaScript)** and runs entirely on local sample data. It has no backend, database or login.
 
-📄 **Report:** [`report/PawCare_Report.pdf`](report/PawCare_Report.pdf) (Markdown source: [`report/PawCare_Report.md`](report/PawCare_Report.md))
+📄 **Report:** [`report/PawCare_Report.pdf`](report/PawCare_Report.pdf) (Markdown source: [`report/PawCare_Report.md`](report/PawCare_Report.md); longer working version: [`report/PawCare_Report_extended.md`](report/PawCare_Report_extended.md))
 🧪 **Test results:** [`documentation/testing-checklist.md`](documentation/testing-checklist.md)
 
 ---
@@ -126,7 +126,8 @@ pawcare-cat-shelter/
 │   └── build-report-pdf.mjs  # builds the PDF report from Markdown
 ├── report/
 │   ├── PawCare_Report.pdf
-│   └── PawCare_Report.md
+│   ├── PawCare_Report.md
+│   └── PawCare_Report_extended.md  # longer working version, kept for reference
 └── documentation/
     ├── system-boundary.mmd
     ├── function-decomposition.mmd
