@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "pawcare-cat-shelter",
+    "name": "PawCare",
     "slug": "pawcare-cat-shelter",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,7 +18,11 @@
       }
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "name": "PawCare",
+      "bundler": "metro"
+    },
+    "description": "Cat Shelter Shifts – volunteer shift planning prototype (Savonia PD&D).",
+    "backgroundColor": "#F6F4EF"
   }
 }
