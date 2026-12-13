@@ -755,21 +755,98 @@ The project moved from **problem understanding** (six problems, design opportuni
 
 Each step produced material for the next. The Kano Must-be features became the core requirements. The function tree's sub-functions each received at least one requirement. The requirements became test cases, and the test IDs appear in the traceability and verification tables. This chain made it possible to answer, for any part of the app, *why does this exist?* For example, the medication check exists because of problem P4, the new-volunteer persona, Kano K4 (Must-be), sub-function 3.2, requirement FR-07, decision rule R3 and tests T06/E06.
 
-## 9.2 Comparison with the Lecture 2 design model
+## 9.2 Comparison with the Lecture 2 design models
 
-This comparison treats the design model from Lecture 2 as a staged, iterative product design process that goes from understanding needs, through idea generation and concept selection, to specification, prototyping and testing, with feedback loops between the stages. Comparable generic models are the product development process of Ulrich, Eppinger and Yang (2020) and the diverge–converge logic of the Double Diamond (Design Council, 2019).
+Lecture 2 of the course presented five models of the design process: Michael French's model, Bruce Archer's model, the VDI guideline model, Lionel March's model and the Simple Design Process (Savonia University of Applied Sciences, n.d.). This section compares the PawCare process with three of them, because each describes the process in a different way. **French** describes a sequence of design stages from a need to detailed design. **Archer** describes analytical, creative and executive phases. **March** describes a cycle of reasoning about a design proposal. The stage names below follow the original publications of the models (French, 1985; Archer, 1984; March, 1984), as reproduced by Cross (2021). The VDI guideline model and the Simple Design Process are not used in this comparison.
 
-| Model stage | What happened in this project | Difference / observation |
+### 9.2.1 Two timelines: development and report writing
+
+A fair comparison has to separate **what was done while the prototype was developed** from **what was written up later in this report**. The report presents its sections in a logical order, from problems to evaluation. The actual order of work was different (Table 9.1).
+
+**Table 9.1 – When the documented activities actually took place**
+
+| Activity | When it took place | Evidence |
 |---|---|---|
-| Understand the need / discover | Case analysis, problems P1–P6, personas | Based on the case text only. The model expects real user research, which was not carried out. |
-| Define | Design opportunity ("How might we…"), Kano priorities, function analysis | Function analysis worked well as a bridge from problems to requirements. |
-| Develop / ideate | SCAMPER, morphological chart, four concepts | Divergence and convergence were clearly separated, as the model suggests. |
-| Concept selection | Weighted decision matrix | The scores are one person's judgement, not a team's. |
-| Specify | EARS requirements, decision tables | Requirements were refined *after* prototyping (FR-17 was added after evaluation). The process was iterative in practice, not a straight line. |
-| Prototype & test | Expo app, unit and E2E tests | Tests checked the requirements (verification) well. Validation with real users is still missing. |
-| Iterate | Undo and touch-target improvements | One full loop back from evaluation to requirements and prototype was completed. The model assumes several loops. |
+| Analysis of the case brief: six problems (P1–P6), five personas, shelter activities and times | During development, before coding. It decided the data model: skills, the medication flag, vet trip data and the large-text preference. | `src/data/mockData.js`, Section 1.1 |
+| First Expo prototype: three screens, shift rules as pure functions, Undo after cancelling | During development | `App.js`, `src/logic/shiftLogic.js` |
+| First automated tests: 17 unit tests and 11 end-to-end tests, plus screenshots | During development | `tests/`, `scripts/e2e-web.mjs` |
+| Refinement after reviewing the first screenshots (see 9.2.5) | During development | Section 8.4 (E-2) |
+| Formal write-up of SCAMPER, the morphological chart, persona profiles and scenarios, Kano, function analysis, EARS requirements, the weighted decision matrix and the decision tables | **While writing the report, after the first prototype existed** | Sections 1–7 |
+| QA pass: tests T18–T21 and E12–E14, mutation check, consistency review and fixes | After the first version of the report | Commit `018ecb4`, Sections 8.2 and 8.4 |
+| This comparison with the Lecture 2 models | **Retrospective**, while writing Section 9.2 | – |
 
-The main lesson is that the process was **not linear**. The model's feedback loops were needed in practice. The evaluation changed the requirements (FR-17, NFR-01), and writing the decision table showed that the order of the checks mattered (medication before general skills). The largest gap compared with the model is the missing *empathise/validate* activity with real users. All user insight here is assumed.
+The formal analyses in Sections 1–6 therefore did not come *before* the prototype in time. They make the design reasoning explicit and they were used to *check* the prototype: for example, every EARS requirement became a row of the verification table. They are documented rationale rather than a record of the order in which ideas appeared. In addition, the assignment itself required an Expo React Native application. The choice of a mobile app (Concept C in Section 6) was therefore fixed by the brief, and the weighted decision matrix justifies that choice against the persona needs rather than recording an open selection.
+
+### 9.2.2 Michael French's model
+
+French's model leads from a **need** through **analysis of the problem** to a **statement of the problem**. These are followed by **conceptual design**, which yields **selected schemes**; the **embodiment of schemes**; and **detailing**, which leads to working drawings. Feedback paths run from the later stages back to the earlier ones (French, 1985; Cross, 2021).
+
+**Table 9.2 – PawCare mapped to French's model**
+
+| French stage | PawCare activity and evidence | Match |
+|---|---|---|
+| Need | Case brief: about 40 volunteers and 30 cats, with coordination by spreadsheet, WhatsApp and a coordinator | Yes |
+| Analysis of the problem | Problems P1–P6 and the five personas (Sections 1.1, 2) | Partly: based on the case text only, with no field data |
+| Statement of the problem | Design opportunity, "How might we…" (Section 1.2); EARS requirements FR-01–FR-20 and NFR-01–NFR-09 (Section 5) | In content, yes. In time, no: the EARS requirements were written after the prototype. |
+| Conceptual design | SCAMPER ideas I1–I14, morphological chart, concepts A–D (Sections 1.3, 1.4, 6.1) | Documented retrospectively; the medium was fixed by the brief |
+| Selected schemes | Concept C, weighted score 4.55 (Section 6.2) | A retrospective justification |
+| Embodiment of schemes | Architecture: one shared state in `App.js`, pure rules in `shiftLogic.js`, three screens (Section 7.1) | Yes |
+| Detailing | Order of the checks in the decision table (medication before general skills); status shown as text as well as colour; 44 px targets; plain-language refusal messages (Sections 7.5–7.7) | Yes. Most of the iteration happened here. |
+
+French's model describes the **structure of this report** well: each section adds detail to the one before. It describes the **order of the actual work** less well. In PawCare, every executed feedback loop returned to the embodiment or detailing stage. None went back to the conceptual design or the problem statement, because no new outside information, such as user feedback, arrived to justify it.
+
+### 9.2.3 Bruce Archer's model
+
+Archer divides design into an **analytical phase** (*programming* and *data collection*), a **creative phase** (*analysis*, *synthesis* and *development*) and an **executive phase** (*communication*). The brief and the designer's training and experience are inputs to the process, and feedback runs between the stages (Archer, 1984; Cross, 2021).
+
+**Table 9.3 – PawCare mapped to Archer's model**
+
+| Archer phase / stage | PawCare activity and evidence | Match |
+|---|---|---|
+| Analytical – Programming | The six problems as the crucial issues, three screens required by the brief, and the decision to use local sample data with no backend | Yes |
+| Analytical – Data collection | Only the case description. The sample data (40 volunteers, 30 cats, 19 shifts) was written to represent the case. No interviews, surveys or observation took place. | **No – the largest gap** |
+| Creative – Analysis | Personas, Kano classification (estimated, not measured by a questionnaire) and function analysis (Sections 2–4) | Partly: written up retrospectively |
+| Creative – Synthesis | The join rules and their order (Table 7.1); the UI decisions D1–D12 (Section 7.6) | Yes |
+| Creative – Development | The Expo prototype with 21 unit tests and 14 end-to-end tests (Section 8) | Yes: the strongest stage |
+| Executive – Communication | This report and PDF, the README, the testing checklist and the public GitHub repository | Yes |
+
+Archer's feedback between stages is visible once in PawCare. In the QA pass, a consistency review of the cat and shift information found that a cat's morning medication contradicted a shift labelled "No medication is given on this shift" (E-8). The fix went back from the development stage to the analysis-level information model. The sample medication schedule was changed, Table 7.3 was added to the decision tables, and test T21 was written to guard the rule. Archer's analytical phase, however, rests on data collected for the problem. In PawCare the only data was the brief, so everything that depends on it (personas, Kano categories, persona walkthroughs) remains an assumption.
+
+### 9.2.4 Lionel March's model
+
+March describes design as a cycle of three kinds of reasoning. **Production** (productive reasoning) puts forward a design proposal from preliminary ideas and requirements. **Deduction** predicts how the proposal will perform. **Induction** evaluates those predictions against the results, which changes the designer's knowledge and starts a new cycle (March, 1984; Cross, 2021).
+
+**Table 9.4 – PawCare mapped to March's model**
+
+| March stage | PawCare activity and evidence | Match |
+|---|---|---|
+| Production | The first Expo prototype, produced early and directly from the case brief, as a proposal for the whole system | Yes |
+| Deduction | Requirements, decision tables and test expectations state predicted behaviour. Table 7.1 predicts that the new volunteer is refused on a medication shift (R3). T20 predicts that exactly five shifts remain for her under the "Only shifts I can join" filter. E14 predicts that no control is smaller than 44 px. | Yes |
+| Induction | Results were compared with the predictions, and the design was changed where they differed. E14 failed on its first run and revealed a 20 px tappable switch, which was then fixed (E-10). The mutation check confirmed that E12, E13 and T19 fail when the filter or the phone URL is broken. The consistency review found E-8. | Yes, but only as verification |
+
+March's model fits the actual PawCare process most closely. A proposal (the prototype) came first, and the later analyses and tests examined it, as in March's production–deduction–induction cycle. The limitation is in the induction step. The predictions were checked against the developer's own requirements (**verification**), not against the needs and values of real volunteers (**validation**). The cycle improved the correctness of the prototype, but it could not show whether the shelter's volunteers would accept it.
+
+### 9.2.5 Iteration, evaluation and refinement
+
+The process was iterative. The iterations that actually took place are listed below; no others happened.
+
+1. **After the first test run and screenshot review (during development).** The sample clinic addresses were replaced because they matched real streets. Small buttons and filter chips were raised from 40 px to 44 px. The large-text setting became a full 48 px row instead of a small switch (E-2).
+2. **During report production.** The system boundary and function decomposition diagrams were redrawn because they were unreadable in the PDF (Figures 4.2 and 4.3).
+3. **In the QA pass (commit `018ecb4`).** New tests for FR-13 and FR-20 were added, and a mutation check was run. Three problems were found and fixed: the medication contradiction (E-8), the undersized UNDO button (E-9) and the tappable 20 px switch (E-10). FR-13 was reworded to name the maps and `tel:` URLs it hands over, and Table 7.3 was added.
+
+**Undo (FR-17)** was part of the first prototype. Its need came from design reasoning about the student persona's cancel flow: a confirmation dialog would slow down frequent, intended cancellations, while a mistaken tap needs a quick way back (Section 8.5). It was not the result of an evaluation.
+
+All three iterations were driven by **verification**: tests, screenshot reviews and a consistency review. They stayed inside the embodiment and detailing stages (French) or the development stage (Archer). None was triggered by user feedback, and none led back to a new concept.
+
+### 9.2.6 Summary of the comparison
+
+| Model | Where PawCare matches | Where PawCare differs |
+|---|---|---|
+| French | Embodiment and detailing; the report traces each part from need to detail | Conceptual stages written up after the prototype; concept fixed by the brief; feedback reached only embodiment and detailing |
+| Archer | Programming, synthesis, development and communication | Data collection limited to the case brief; analysis based on assumptions |
+| March | A prototype-first cycle of production, deduction (requirements, tests) and induction (failed tests leading to fixes) | Induction based on verification only, not on validation with users |
+
+In practice, PawCare followed a prototype-first, test-driven cycle that is closest to **March's** model. The report then presents the reasoning in the staged order of **French's** and **Archer's** models. The gap that all three models expose is the same: the process lacks an empirical input from real users. In Archer's terms this is data collection; in March's terms it is induction based on users' values. The next design cycle should therefore start with a Kano questionnaire and a usability test with shelter volunteers (Section 9.5).
 
 ## 9.3 Concrete project examples
 
@@ -796,19 +873,27 @@ The main lesson is that the process was **not linear**. The model's feedback loo
 
 # References
 
-Design Council. (2019). *Framework for innovation: Design Council's evolved Double Diamond*. Design Council, London. https://www.designcouncil.org.uk/our-resources/framework-for-innovation/
+Archer, L. B. (1984). Systematic method for designers. In N. Cross (Ed.), *Developments in design methodology* (pp. 57–82). John Wiley & Sons.
+
+Cross, N. (2021). *Engineering design methods: Strategies for product design* (5th ed.). John Wiley & Sons.
 
 Eberle, B. (1971). *SCAMPER: Games for imagination development*. D.O.K. Publishers.
 
 Expo. (2026). *Expo documentation*. https://docs.expo.dev/
 
+French, M. J. (1985). *Conceptual design for engineers* (2nd ed.). Design Council.
+
 ISO/IEC/IEEE. (2018). *ISO/IEC/IEEE 29148:2018 Systems and software engineering — Life cycle processes — Requirements engineering*. International Organization for Standardization.
 
 Kano, N., Seraku, N., Takahashi, F., & Tsuji, S. (1984). Attractive quality and must-be quality. *Journal of the Japanese Society for Quality Control, 14*(2), 39–48.
 
+March, L. J. (1984). The logic of design. In N. Cross (Ed.), *Developments in design methodology* (pp. 265–276). John Wiley & Sons.
+
 Mavin, A., Wilkinson, P., Harwood, A., & Novak, M. (2009). Easy Approach to Requirements Syntax (EARS). In *Proceedings of the 17th IEEE International Requirements Engineering Conference* (pp. 317–322). IEEE.
 
 Pahl, G., Beitz, W., Feldhusen, J., & Grote, K.-H. (2007). *Engineering design: A systematic approach* (3rd ed.). Springer.
+
+Savonia University of Applied Sciences. (n.d.). *Product Design & Development, Lecture 2: Design process models (French, Archer, VDI guidelines, March, the Simple Design Process)* [Lecture material]. Savonia University of Applied Sciences.
 
 Ulrich, K. T., Eppinger, S. D., & Yang, M. C. (2020). *Product design and development* (7th ed.). McGraw-Hill Education.
 
