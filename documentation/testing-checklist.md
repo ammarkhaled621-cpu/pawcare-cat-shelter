@@ -14,7 +14,7 @@
 | 3. Unit tests | 21 automated tests of the shift rules (`npm test`, Node test runner) | **Executed** |
 | 4. End-to-end UI tests | 14 scripted UI scenarios clicking through the **real app** (web build) in headless Chrome (`scripts/e2e-web.mjs`) | **Executed** |
 | 5. Accessibility checks | WCAG 2.1 contrast ratios calculated for every colour pair used; touch-target heights measured in the running app (E14) | **Executed** |
-| 6. Real phone (Expo Go on Android/iOS) | Manual test on a physical device | **Partly, reported by the author:** the app was launched in Expo Go on an iPhone, and the Volunteer Dashboard and Coordinator Dashboard rendered. No other feature was tested by hand on a phone, and no Android device was used. |
+| 6. Real phone (Expo Go on Android/iOS) | Manual test on a physical device | **Partly, reported by the author:** the app was launched in Expo Go on an iPhone, and the Volunteer Dashboard and Coordinator Dashboard rendered (screenshots `screenshots/A1.PNG` and `screenshots/A2.PNG`, report Figure 7.2). No other feature was tested by hand on a phone, and no Android device was used. |
 | 7. Tests with real users | Usability test with shelter volunteers | **Not executed.** The persona walkthroughs in the report are *simulated* by the author. |
 
 ## 1. Static checks

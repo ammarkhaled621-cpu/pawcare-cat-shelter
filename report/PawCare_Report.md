@@ -18,7 +18,7 @@ repo: "https://github.com/ammarkhaled621-cpu/pawcare-cat-shelter"
 | Application | Expo SDK 58, React Native, JavaScript. Three screens: Volunteer Dashboard, Shift Details, Coordinator Dashboard. Hard-coded sample data, no backend. |
 | Run | `npm install`, then `npx expo start`. Scan the QR code with Expo Go, or press `w` for the web version. |
 | Evidence | 21 unit tests (`npm test`) and 14 end-to-end UI tests on the web build; web, Android and iOS bundles export. Details: `documentation/testing-checklist.md`. |
-| Not done | No usability test with real shelter volunteers. The author launched the app in Expo Go on an iPhone, and the Volunteer and Coordinator Dashboards rendered. No other feature was tested by hand on a phone. |
+| Not done | No usability test with real shelter volunteers. The author launched the app in Expo Go on an iPhone, and the Volunteer and Coordinator Dashboards rendered (Figure 7.2). No other feature was tested by hand on a phone. |
 
 </div>
 
@@ -273,6 +273,13 @@ The data is hard-coded: 40 volunteers, 30 cats, 19 shifts in the week 14–20 De
 <p class="figcap">Figure 7.1 – Screenshots of the web build, captured automatically during the end-to-end test run.</p>
 </div>
 
+<div class="shotblock"><div class="phones">
+<figure><img src="../documentation/screenshots/A1.PNG"><figcaption>Volunteer Dashboard (Aino, student volunteer)</figcaption></figure>
+<figure><img src="../documentation/screenshots/A2.PNG"><figcaption>Coordinator Dashboard</figcaption></figure>
+</div>
+<p class="figcap">Figure 7.2 – The same two dashboards running in Expo Go on a physical iPhone, captured by the author. They show that the app launched on iOS and that both interfaces rendered with the sample data (40 volunteers, 30 cats, three urgent empty shifts). They are evidence of launch and rendering only: the other features were not tested by hand on the phone. The blue gear button is Expo Go's developer menu and is not part of PawCare.</p>
+</div>
+
 **Decision table 7.1 – May this volunteer join this shift?** The rules are checked from left to right and the first match decides; `canJoin()` in `src/logic/shiftLogic.js` uses the same order. Y = true, N = false, – = not evaluated.
 
 | Conditions / actions | R1 | R2 | R3 | R4 | R5 | R6 |
@@ -313,7 +320,7 @@ The data is hard-coded: 40 volunteers, 30 cats, 19 shifts in the week 14–20 De
 | End-to-end UI tests clicking through the web build in headless Chrome (E01–E14) | Yes | **14/14 passed** |
 | `expo-doctor`; web, Android and iOS exports | Yes | 20/20 checks; all three bundles exported |
 | Contrast calculation (WCAG formula) and touch-target measurement (E14) | Yes | Lowest contrast 5.12:1; 104 controls, none below 44 px |
-| Launch on a physical iPhone (Expo Go) | Reported by the author | Volunteer and Coordinator Dashboards rendered; no other feature tested on the phone |
+| Launch on a physical iPhone (Expo Go) | Yes, by the author | Volunteer and Coordinator Dashboards rendered (Figure 7.2); no other feature tested on the phone |
 | Persona walkthroughs | Yes, **simulated** by the author | See below; no real users took part |
 | Usability test with shelter volunteers | **No** | Not performed |
 
@@ -350,7 +357,7 @@ Limits of this evidence: FR-13 and FR-21 were verified up to the URL hand-over, 
 | Driver | Take a vet trip and navigate | 4 | Everything is on one card next to the cat warning | Appointment time is not shown on the dashboard card |
 | New | Find a shift she may do | 4–5 | The refusal reason tells her what to do next | The reason text is below the disabled button and can be missed |
 
-**Improvements with evidence.**
+<p class="lead"><strong>Improvements with evidence.</strong></p>
 
 | # | Problem found | How it was found | Change | Evidence after the change |
 |---|---|---|---|---|
@@ -372,7 +379,7 @@ Undo (FR-17, D9) was part of the first prototype as a design decision; it is **n
 
 The **Simple design process** (*Exploration → Generation ⇄ Evaluation → Communication*) describes my work most simply: three Generation–Evaluation loops (first screenshots, PDF diagram readability, the QA pass). The personas and P1–P6 defined the **problem space**; SCAMPER and the morphological chart mapped the **solution space**; Kano connected the two.
 
-**What I learned.**
+<p class="lead"><strong>What I learned.</strong></p>
 
 - **Behaviour is part of the design, not only the screens.** The most important design decision is invisible: checking medication *before* general skills gives Lena "not trained for medication yet – ask the coordinator" instead of a generic refusal.
 - **Personas work as constraints.** Pekka made large text Must-be and automatic; Lena made "explain, don't hide" (D4) the rule for refusals.

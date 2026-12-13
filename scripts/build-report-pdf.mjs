@@ -94,11 +94,16 @@ pre.code code { background: none; padding: 0; }
 .info td:first-child { font-weight: 600; white-space: nowrap; width: 22mm; }
 .shotblock { break-inside: avoid; }
 .figcap { text-align: center; font-size: 9pt; font-style: italic; color: #57534e; margin: 3pt 0 6pt; }
+.phones { display: flex; gap: 10mm; justify-content: center; margin: 2pt 0 0; }
+.phones figure { margin: 0; text-align: center; width: 52mm; }
+.phones img { width: 100%; border: 1px solid #a8a29e; border-radius: 6pt; }
+.phones figcaption { font-size: 7.5pt; color: #57534e; margin-top: 2pt; }
 .shots { display: flex; gap: 3mm; justify-content: space-between; break-inside: avoid; margin: 4pt 0 0; }
 .shots figure { margin: 0; flex: 1; text-align: center; }
 .shots img { width: 100%; max-height: 78mm; object-fit: contain; object-position: top; border: 1px solid #d6d3d1; border-radius: 4pt; }
 .shots figcaption { font-size: 7.5pt; color: #57534e; margin-top: 2pt; }
 ul li p { margin: 0; }
+p.lead { break-after: avoid; margin-bottom: 3pt; }
 p > img { margin: 4pt 6pt; border: 1px solid #d6d3d1; border-radius: 6pt; width: 47%; max-width: 76mm; }
 p:has(> img) { text-align: center; break-inside: avoid; }
 em { color: inherit; }
